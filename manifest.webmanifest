@@ -1,0 +1,17 @@
+{
+  "name": "IdeaFlow — Notes, Goals & Ideas",
+  "short_name": "IdeaFlow",
+  "description": "จดบันทึก ตั้งเป้าหมาย เก็บไอเดีย รองรับ TH/EN",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#4F46E5",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

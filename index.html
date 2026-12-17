@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#F8FAFC" />
+  <meta name="apple-mobile-web-app-title" content="IdeaFlow" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <link rel="icon" type="image/png" href="./icon-512.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>IdeaFlow — Notes, Goals &amp; Ideas</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+      --bg-from: #F8FAFC;
+      --bg-to: #F1F5F9;
+      --surface: #FFFFFF;
+      --surface-muted: #F8FAFC;
+      --surface-pill: rgba(226, 232, 240, 0.72);
+      --header-bg: rgba(255, 255, 255, 0.82);
+      --text-main: #0F172A;
+      --text-sub: #64748B;
+      --border-col: rgba(226, 232, 240, 0.85);
+      --accent: #4F46E5;
+      --accent-hover: #4338CA;
+      --accent-soft: #EEF2FF;
+      --accent-text: #4338CA;
+      --card-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.05);
+    }
+
+    html[data-theme="dark"] {
+      --bg-from: #0B1120;
+      --bg-to: #111827;
+      --surface: #1E293B;
+      --surface-muted: #0F172A;
+      --surface-pill: rgba(30, 41, 59, 0.9);
+      --header-bg: rgba(15, 23, 42, 0.84);
+      --text-main: #F8FAFC;
+      --text-sub: #94A3B8;
+      --border-col: rgba(51, 65, 85, 0.85);
+      --accent: #6366F1;
+      --accent-hover: #818CF8;
+      --accent-soft: rgba(99, 102, 241, 0.18);
+      --accent-text: #A5B4FC;
+      --card-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="cute"] {
+      --bg-from: #FFF0F6;
+      --bg-to: #FDF2F8;
+      --surface: #FFFFFF;
+      --surface-muted: #FFF5F9;
+      --surface-pill: rgba(252, 231, 243, 0.85);
+      --header-bg: rgba(255, 245, 250, 0.86);
+      --text-main: #4A154B;
+      --text-sub: #9D4E7D;
+      --border-col: rgba(251, 207, 232, 0.95);
+      --accent: #EC4899;
+      --accent-hover: #DB2777;
+      --accent-soft: #FCE7F3;
+      --accent-text: #BE185D;
+      --card-shadow: 0 8px 22px -6px rgba(236, 72, 153, 0.14);
+    }
+
+    html[data-theme="matcha"] {
+      --bg-from: #F3F8F2;
+      --bg-to: #E6F0E4;
+      --surface: #FFFFFF;
+      --surface-muted: #F5FAF4;
+      --surface-pill: rgba(209, 229, 211, 0.65);
+      --header-bg: rgba(248, 252, 247, 0.85);
+      --text-main: #1A3A2A;
+      --text-sub: #527360;
+      --border-col: rgba(187, 214, 193, 0.9);
+      --accent: #10B981;
+      --accent-hover: #059669;
+      --accent-soft: #D1FAE5;
+      --accent-text: #047857;
+      --card-shadow: 0 6px 18px -4px rgba(16, 185, 129, 0.1);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, var(--bg-from) 0%, var(--bg-to) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.45s var(--ease-spring), color 0.3s ease;
+    }
+
+    .theme-surface {
+      background-color: var(--surface);
+      border-color: var(--border-col);
+      color: var(--text-main);
+      box-shadow: var(--card-shadow);
+      transition: background-color 0.35s ease, border-color 0.35s ease, color 0.3s ease, transform 0.28s var(--ease-spring), box-shadow 0.28s var(--ease-spring);
+    }
+
+    .theme-muted {
+      background-color: var(--surface-muted);
+      border-color: var(--border-col);
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .theme-header {
+      background-color: var(--header-bg);
+      border-color: var(--border-col);
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .theme-subtext {
+      color: var(--text-sub);
+    }
+
+    .theme-accent-bg {
+      background-color: var(--accent);
+    }
+    .theme-accent-bg:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .smooth-transition {
+      transition: all 0.28s var(--ease-spring);
+    }
+
+    .card-hover {
+      transition: transform 0.32s var(--ease-spring), box-shadow 0.32s var(--ease-spring), background-color 0.35s ease, border-color 0.35s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px -8px rgba(15, 23, 42, 0.12);
+    }
+    .card-hover:active {
+      transform: scale(0.985);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(3deg); }
+    }
+    .animate-float {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+
+    @keyframes cuteWiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-10deg) scale(1.12); }
+      75% { transform: rotate(10deg) scale(1.12); }
+    }
+    .stat-card:hover .stat-emoji {
+      animation: cuteWiggle 0.55s ease-in-out;
+    }
+    .stat-card:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes twinkleSoft {
+      0%, 100% { opacity: 0.35; transform: scale(0.95); }
+      50% { opacity: 0.9; transform: scale(1.15); }
+    }
+    .animate-twinkle {
+      animation: twinkleSoft 2.8s ease-in-out infinite;
+    }
+    .tab-dragging {
+      transform: scale(1.08) !important;
+      box-shadow: 0 10px 24px -4px rgba(79, 70, 229, 0.35) !important;
+      outline: 2px solid var(--accent);
+      z-index: 20;
+      cursor: grabbing !important;
+    }
+    .tab-btn[data-draggable="true"] {
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .animate-title-gradient {
+      background-size: 200% auto;
+      animation: gradientShift 5s ease infinite;
+    }
+
+    @keyframes subtitleSlide {
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-subtitle {
+      animation: subtitleSlide 0.45s var(--ease-spring) forwards;
+    }
+
+    @keyframes cardPopIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-card-in {
+      animation: cardPopIn 0.38s var(--ease-spring) both;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-modal-in {
+      animation: modalIn 0.32s var(--ease-spring) forwards;
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    input[type="range"].goal-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.3);
+      outline: none;
+    }
+    input[type="range"].goal-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].goal-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+  </style>
+</head>
+<body class="pb-28 sm:pb-12">
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl theme-header border-b">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="brand-logo" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl overflow-hidden shadow-md shadow-indigo-500/25 shrink-0 animate-float border border-indigo-400/30">
+          <img src="data:image/png;base64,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" alt="IdeaFlow Logo" class="w-full h-full object-cover" />
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-500 via-pink-500 to-amber-500 bg-clip-text text-transparent animate-title-gradient truncate">
+              IdeaFlow
+            </h1>
+            <span id="header-cute-badge" class="text-sm animate-bounce" style="animation-duration: 2.6s;">✨</span>
+          </div>
+          <p id="animated-subtitle" class="text-[11px] sm:text-xs theme-subtext truncate animate-subtitle">จดบันทึก • ตั้งเป้าหมาย • เก็บไอเดีย ✨</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-email-sync" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold theme-surface border hover:scale-105 active:scale-95 smooth-transition" title="Email Sync">
+          <i data-lucide="mail" class="w-3.5 h-3.5 text-emerald-500"></i>
+          <span id="lbl-sync-btn" class="hidden md:inline max-w-[110px] truncate">ซิงค์อีเมล</span>
+        </button>
+        <button id="btn-lang-toggle" type="button" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold theme-surface border hover:scale-105 active:scale-95 smooth-transition" title="Switch Language (TH / EN)">
+          <span id="lang-flag">🇹🇭</span>
+          <span id="lang-code">TH</span>
+        </button>
+        <button id="btn-theme-open" type="button" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold theme-surface border hover:scale-105 active:scale-95 smooth-transition" title="UI Themes">
+          <span id="current-theme-emoji">☀️</span>
+          <span id="lbl-theme-btn" class="hidden sm:inline">ธีม UI</span>
+        </button>
+        <button id="btn-ios-guide" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium theme-surface border hover:scale-105 active:scale-95 smooth-transition" title="iOS & Chrome">
+          <i data-lucide="smartphone" class="w-4 h-4 text-indigo-500"></i>
+          <span id="lbl-mobile-btn" class="hidden lg:inline">ใช้งานบนมือถือ</span>
+        </button>
+        <button id="btn-new-desktop" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-white theme-accent-bg active:scale-95 shadow-sm smooth-transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span id="lbl-new-desktop">สร้างใหม่</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+    <!-- Summary & Search Row (2x Larger & Cute Interactive) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <div class="lg:col-span-7 grid grid-cols-3 gap-3 sm:gap-4">
+        <button id="card-stat-total" type="button" class="stat-card relative overflow-hidden text-left theme-surface rounded-3xl p-5 sm:p-6 min-h-[136px] sm:min-h-[156px] border flex flex-col justify-between card-hover cursor-pointer">
+          <span class="absolute -right-2 -bottom-2 text-5xl opacity-10 pointer-events-none select-none">✨</span>
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span id="lbl-stat-total" class="text-sm sm:text-base font-semibold theme-subtext">ทั้งหมด</span>
+            <span class="stat-emoji w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center text-2xl sm:text-3xl shadow-sm smooth-transition">📚</span>
+          </div>
+          <div class="flex items-end justify-between w-full mt-3">
+            <p id="stat-total" class="text-4xl sm:text-5xl font-extrabold tracking-tight">0</p>
+            <span class="text-sm animate-twinkle">✨</span>
+          </div>
+        </button>
+
+        <button id="card-stat-goals" type="button" class="stat-card relative overflow-hidden text-left theme-surface rounded-3xl p-5 sm:p-6 min-h-[136px] sm:min-h-[156px] border flex flex-col justify-between card-hover cursor-pointer">
+          <span class="absolute -right-2 -bottom-2 text-5xl opacity-10 pointer-events-none select-none">🌈</span>
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span id="lbl-stat-goals" class="text-sm sm:text-base font-semibold theme-subtext">เป้าหมาย</span>
+            <span class="stat-emoji w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-2xl sm:text-3xl shadow-sm smooth-transition">🎯</span>
+          </div>
+          <div class="flex items-end justify-between w-full mt-3">
+            <p id="stat-goals" class="text-4xl sm:text-5xl font-extrabold tracking-tight">0</p>
+            <span class="text-sm animate-twinkle" style="animation-delay: 0.6s;">🌟</span>
+          </div>
+        </button>
+
+        <button id="card-stat-tabs" type="button" class="stat-card relative overflow-hidden text-left theme-surface rounded-3xl p-5 sm:p-6 min-h-[136px] sm:min-h-[156px] border flex flex-col justify-between card-hover cursor-pointer">
+          <span class="absolute -right-2 -bottom-2 text-5xl opacity-10 pointer-events-none select-none">🎀</span>
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span id="lbl-stat-tabs" class="text-sm sm:text-base font-semibold theme-subtext">แท็บหมวดหมู่</span>
+            <span class="stat-emoji w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center text-2xl sm:text-3xl shadow-sm smooth-transition">🏷️</span>
+          </div>
+          <div class="flex items-end justify-between w-full mt-3">
+            <p id="stat-tabs" class="text-3xl sm:text-4xl font-extrabold tracking-tight">3/10</p>
+            <span class="text-sm animate-twinkle" style="animation-delay: 1.2s;">💖</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- 2x Larger Cute Search Box -->
+      <div class="lg:col-span-5 theme-surface rounded-3xl p-5 sm:p-6 min-h-[136px] sm:min-h-[156px] border flex flex-col justify-between gap-3 card-hover relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span id="lbl-search-cute" class="text-xs sm:text-sm font-semibold theme-subtext flex items-center gap-1.5">
+            <span>🔎</span>
+            <span>ค้นหาด่วน</span>
+          </span>
+          <span class="text-xs px-2.5 py-1 rounded-full font-medium" style="background-color: var(--accent-soft); color: var(--accent-text);">✨ Cute Search</span>
+        </div>
+        <div class="theme-muted rounded-2xl px-3.5 py-2.5 border flex items-center gap-2.5 focus-within:ring-2 focus-within:ring-indigo-400/40 smooth-transition">
+          <div class="theme-subtext">
+            <i data-lucide="search" class="w-5 h-5"></i>
+          </div>
+          <input id="search-input" type="text" placeholder="ค้นหาบันทึก เป้าหมาย ไอเดีย..." class="w-full bg-transparent text-base sm:text-lg placeholder-slate-400 focus:outline-none py-1" />
+          <button id="btn-clear-search" type="button" class="hidden p-1.5 rounded-xl theme-subtext hover:opacity-80">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Customizable Category Tabs (Max 10) & Priority Filter -->
+    <section class="space-y-3">
+      <div class="flex items-center gap-2">
+        <div id="tabs-container" class="inline-flex items-center gap-1 p-1 rounded-2xl overflow-x-auto no-scrollbar max-w-full flex-1" style="background-color: var(--surface-pill);" role="tablist">
+          <!-- Rendered dynamically -->
+        </div>
+        <button id="btn-manage-tabs" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-semibold theme-surface border hover:scale-105 active:scale-95 smooth-transition" title="จัดการ / เพิ่มแท็บ (สูงสุด 10 แท็บ)">
+          <i data-lucide="folder-plus" class="w-4 h-4 text-indigo-500"></i>
+          <span id="lbl-manage-tabs" class="hidden sm:inline">ตั้งค่าแท็บ</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <span id="lbl-prio-prefix" class="text-xs font-medium theme-subtext mr-1 shrink-0">ความสำคัญ:</span>
+        <button type="button" data-priority="all" class="prio-btn px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap smooth-transition">
+          ทุกระดับ
+        </button>
+        <button type="button" data-priority="high" class="prio-btn px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap smooth-transition">
+          🔴 สำคัญมาก
+        </button>
+        <button type="button" data-priority="medium" class="prio-btn px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap smooth-transition">
+          🟡 ปานกลาง
+        </button>
+        <button type="button" data-priority="low" class="prio-btn px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap smooth-transition">
+          🟢 ทั่วไป
+        </button>
+      </div>
+    </section>
+
+    <!-- Cards Grid -->
+    <section id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+
+    <!-- Empty State -->
+    <section id="empty-state" class="hidden theme-surface rounded-3xl border border-dashed p-10 text-center max-w-md mx-auto mt-6">
+      <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl" style="background-color: var(--accent-soft);">
+        🧸
+      </div>
+      <h3 id="lbl-empty-title" class="text-base font-bold">ยังไม่มีรายการในหมวดนี้</h3>
+      <p id="lbl-empty-desc" class="text-sm theme-subtext mt-1">ลองกดปุ่มสร้างใหม่เพื่อเริ่มจดบันทึก ตั้งเป้าหมาย หรือเก็บไอเดียพร้อมสติกเกอร์น่ารักๆ ได้เลย</p>
+      <button id="btn-empty-create" type="button" class="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white theme-accent-bg active:scale-95 smooth-transition">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span id="lbl-empty-btn">เพิ่มรายการแรก</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 theme-header backdrop-blur-xl border-t px-3 py-2 flex items-center justify-around">
+    <button id="mob-btn-all" type="button" class="flex flex-col items-center gap-0.5 py-1 px-2">
+      <i data-lucide="layout-grid" class="w-5 h-5"></i>
+      <span id="mob-lbl-all" class="text-[11px] font-semibold">ทั้งหมด</span>
+    </button>
+    <button id="mob-btn-tabs" type="button" class="flex flex-col items-center gap-0.5 py-1 px-2 theme-subtext">
+      <i data-lucide="folder-plus" class="w-5 h-5"></i>
+      <span id="mob-lbl-tabs" class="text-[11px] font-medium">แท็บ</span>
+    </button>
+    <button id="btn-new-mobile" type="button" class="w-12 h-12 -mt-6 rounded-2xl theme-accent-bg text-white shadow-lg flex items-center justify-center active:scale-90 smooth-transition" aria-label="New Item">
+      <i data-lucide="plus" class="w-6 h-6"></i>
+    </button>
+    <button id="mob-btn-sync" type="button" class="flex flex-col items-center gap-0.5 py-1 px-2 theme-subtext">
+      <i data-lucide="mail" class="w-5 h-5"></i>
+      <span id="mob-lbl-sync" class="text-[11px] font-medium">ซิงค์เมล</span>
+    </button>
+    <button id="mob-btn-guide" type="button" class="flex flex-col items-center gap-0.5 py-1 px-2 theme-subtext">
+      <i data-lucide="smartphone" class="w-5 h-5"></i>
+      <span id="mob-lbl-guide" class="text-[11px] font-medium">iOS</span>
+    </button>
+  </nav>
+
+  <!-- Manage / Customize Tabs Modal (Max 10) -->
+  <div id="tabs-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4 animate-fade-in">
+    <div class="theme-surface w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border shadow-2xl overflow-hidden animate-modal-in max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color: var(--border-col);">
+        <div>
+          <h3 id="lbl-tabs-modal-title" class="text-base font-bold">จัดการแท็บหัวข้อ (สูงสุด 10 แท็บ)</h3>
+          <p id="lbl-tabs-count-sub" class="text-xs theme-subtext">ใช้งานอยู่ 3 / 10 แท็บ</p>
+        </div>
+        <button id="btn-close-tabs-modal" type="button" class="p-2 rounded-xl theme-subtext hover:opacity-75">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <!-- Add New Tab Form -->
+        <form id="add-tab-form" class="theme-muted rounded-2xl p-3.5 border space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="lbl-add-tab-head" class="text-xs font-bold">เพิ่มแท็บใหม่</span>
+            <span id="lbl-tabs-limit-pill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500">3/10</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="new-tab-icon" class="px-2.5 py-2 rounded-xl border theme-surface text-base focus:outline-none">
+              <option value="📝">📝</option>
+              <option value="🎯">🎯</option>
+              <option value="💡">💡</option>
+              <option value="💖">💖</option>
+              <option value="📌">📌</option>
+              <option value="📚">📚</option>
+              <option value="💼">💼</option>
+              <option value="🛒">🛒</option>
+              <option value="✈️">✈️</option>
+              <option value="🎨">🎨</option>
+              <option value="🏋️">🏋️</option>
+              <option value="🍳">🍳</option>
+            </select>
+            <input id="new-tab-name" type="text" maxlength="24" placeholder="ตั้งชื่อแท็บ เช่น งาน, ท่องเที่ยว, การเงิน..." class="flex-1 px-3 py-2 rounded-xl border theme-surface text-sm focus:outline-none" />
+            <button type="submit" id="btn-add-tab-submit" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white theme-accent-bg active:scale-95 smooth-transition">
+              + เพิ่ม
+            </button>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs theme-subtext cursor-pointer select-none">
+            <input id="new-tab-is-goal" type="checkbox" class="rounded text-indigo-600" />
+            <span id="lbl-tab-is-goal">มีแถบความคืบหน้า (0-100%) เหมือนแท็บเป้าหมาย</span>
+          </label>
+        </form>
+
+        <!-- Full Limit Warning Banner (hidden unless >= 10) -->
+        <div id="tabs-full-banner" class="hidden p-3 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-600 text-xs font-semibold flex items-center gap-2">
+          <span>⚠️</span>
+          <span id="lbl-tabs-full-msg">แท็บเต็ม 10 แท็บแล้ว! กรุณาลบแท็บเดิมออกก่อนจึงจะเพิ่มแท็บใหม่ได้</span>
+        </div>
+
+        <!-- Existing Tabs List (Rename / Delete) -->
+        <div id="manage-tabs-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Email Sync Modal -->
+  <div id="sync-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4 animate-fade-in">
+    <div class="theme-surface w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl border shadow-2xl overflow-hidden animate-modal-in p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+            <i data-lucide="mail-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="lbl-sync-title" class="text-base font-bold">ซิงค์ข้อมูลผ่านอีเมล</h3>
+            <p id="lbl-sync-sub" class="text-xs theme-subtext">ผูกบัญชีอีเมลเพื่อกู้คืนและซิงค์ข้อมูลอัตโนมัติ</p>
+          </div>
+        </div>
+        <button id="btn-close-sync" type="button" class="p-2 rounded-xl theme-subtext hover:opacity-75">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="sync-form" class="space-y-3">
+        <div>
+          <label id="lbl-sync-email-label" for="sync-email-input" class="block text-xs font-semibold theme-subtext mb-1.5">อีเมลของคุณ</label>
+          <input id="sync-email-input" type="email" required placeholder="name@gmail.com" class="w-full px-3.5 py-2.5 rounded-2xl border theme-muted text-sm focus:outline-none" />
+        </div>
+        <div>
+          <label id="lbl-sync-cloud-label" for="sync-cloud-input" class="block text-xs font-semibold theme-subtext mb-1.5">Firebase Cloud URL (ไม่บังคับ — สำหรับซิงค์ Chrome ↔ iPhone)</label>
+          <div class="flex gap-2">
+            <input id="sync-cloud-input" type="url" placeholder="https://your-app-default-rtdb.firebaseio.com" class="flex-1 px-3.5 py-2.5 rounded-2xl border theme-muted text-xs focus:outline-none" />
+            <button type="submit" id="btn-sync-connect" class="px-4 py-2.5 rounded-2xl text-xs font-semibold text-white theme-accent-bg active:scale-95 smooth-transition">
+              ซิงค์เลย
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div id="sync-status-box" class="hidden p-3.5 rounded-2xl theme-muted border space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span id="lbl-sync-connected" class="font-semibold text-emerald-600">✅ เชื่อมต่อแล้ว</span>
+          <span id="sync-last-time" class="theme-subtext"></span>
+        </div>
+        <p id="sync-active-email" class="text-sm font-bold truncate"></p>
+      </div>
+
+      <div class="pt-2 border-t space-y-2" style="border-color: var(--border-col);">
+        <p id="lbl-backup-title" class="text-xs font-semibold theme-subtext">สำรอง / ย้ายข้อมูลข้ามเครื่อง (iOS ↔ Chrome)</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-export-json" type="button" class="py-2.5 px-3 rounded-xl text-xs font-semibold theme-muted border hover:opacity-85 flex items-center justify-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span id="lbl-export-btn">ส่งออกไฟล์สำรอง</span>
+          </button>
+          <button id="btn-import-json" type="button" class="py-2.5 px-3 rounded-xl text-xs font-semibold theme-muted border hover:opacity-85 flex items-center justify-center gap-1.5">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span id="lbl-import-btn">นำเข้าไฟล์สำรอง</span>
+          </button>
+          <input id="import-json-file" type="file" accept="application/json,.json" class="hidden" />
+        </div>
+        <p id="lbl-sync-note" class="text-[11px] theme-subtext leading-relaxed">
+          หมายเหตุ: ในหน้าตัวอย่างนี้ระบบจะจำลองการซิงค์แยกตามอีเมลไว้ในเครื่อง และรองรับไฟล์สำรอง .json เพื่อย้ายข้อมูลระหว่าง iOS และ Chrome ได้ทันที
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme Picker Modal (4 UI Modes) -->
+  <div id="theme-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4 animate-fade-in">
+    <div class="theme-surface w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl border shadow-2xl overflow-hidden animate-modal-in p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🎨</span>
+          <div>
+            <h3 id="lbl-theme-title" class="text-base font-bold">ตั้งค่าธีม UI (4 สไตล์)</h3>
+            <p id="lbl-theme-sub" class="text-xs theme-subtext">เลือกบรรยากาศที่ชอบได้เลย เปลี่ยนทันทีแบบสมูท</p>
+          </div>
+        </div>
+        <button id="btn-close-theme" type="button" class="p-2 rounded-xl theme-subtext hover:opacity-75">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" data-select-theme="light" class="theme-choice-btn p-3.5 rounded-2xl border-2 text-left smooth-transition hover:scale-[1.02] active:scale-95 bg-slate-50 text-slate-900 border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xl">☀️</span>
+            <span class="w-4 h-4 rounded-full bg-indigo-600 ring-2 ring-indigo-200"></span>
+          </div>
+          <p id="lbl-th-light" class="text-sm font-bold">สว่างมินิมอล</p>
+          <p id="lbl-th-light-sub" class="text-[11px] text-slate-500">สะอาดตา อ่านง่าย</p>
+        </button>
+
+        <button type="button" data-select-theme="dark" class="theme-choice-btn p-3.5 rounded-2xl border-2 text-left smooth-transition hover:scale-[1.02] active:scale-95 bg-slate-900 text-white border-slate-700">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xl">🌙</span>
+            <span class="w-4 h-4 rounded-full bg-indigo-400 ring-2 ring-indigo-900"></span>
+          </div>
+          <p id="lbl-th-dark" class="text-sm font-bold">Dark Mode</p>
+          <p id="lbl-th-dark-sub" class="text-[11px] text-slate-400">ถนอมสายตายามค่ำ</p>
+        </button>
+
+        <button type="button" data-select-theme="cute" class="theme-choice-btn p-3.5 rounded-2xl border-2 text-left smooth-transition hover:scale-[1.02] active:scale-95 bg-pink-50 text-pink-950 border-pink-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xl">🎀</span>
+            <span class="w-4 h-4 rounded-full bg-pink-500 ring-2 ring-pink-200"></span>
+          </div>
+          <p id="lbl-th-cute" class="text-sm font-bold">Cute Mode</p>
+          <p id="lbl-th-cute-sub" class="text-[11px] text-pink-600">พาสเทลคิ้วท์ๆ สดใส</p>
+        </button>
+
+        <button type="button" data-select-theme="matcha" class="theme-choice-btn p-3.5 rounded-2xl border-2 text-left smooth-transition hover:scale-[1.02] active:scale-95 bg-emerald-50 text-emerald-950 border-emerald-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xl">🍵</span>
+            <span class="w-4 h-4 rounded-full bg-emerald-500 ring-2 ring-emerald-200"></span>
+          </div>
+          <p id="lbl-th-matcha" class="text-sm font-bold">Matcha Calm</p>
+          <p id="lbl-th-matcha-sub" class="text-[11px] text-emerald-700">เขียวละมุน โฟกัสดี</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create / Edit Modal -->
+  <div id="editor-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4 animate-fade-in">
+    <div class="theme-surface w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border shadow-2xl overflow-hidden animate-modal-in max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color: var(--border-col);">
+        <h2 id="modal-title" class="text-base font-bold">สร้างรายการใหม่</h2>
+        <button id="btn-close-modal" type="button" class="p-2 rounded-xl theme-subtext hover:opacity-75 smooth-transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="item-form" class="p-5 space-y-4 overflow-y-auto">
+        <input type="hidden" id="field-id" />
+
+        <!-- Dynamic Category Selector -->
+        <div>
+          <label id="lbl-form-type" class="block text-xs font-semibold theme-subtext mb-2">แท็บหมวดหมู่</label>
+          <div id="form-type-container" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <!-- Rendered dynamically from state.tabs -->
+          </div>
+        </div>
+
+        <!-- Cute Sticker / Emoji Picker -->
+        <div>
+          <label id="lbl-form-sticker" class="block text-xs font-semibold theme-subtext mb-2">สติกเกอร์ / อิโมจิน่ารัก ✨</label>
+          <div id="sticker-picker" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <!-- Priority Selector -->
+        <div>
+          <label id="lbl-form-prio" class="block text-xs font-semibold theme-subtext mb-2">ระดับความสำคัญ</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-form-prio="high" class="form-prio-btn py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 smooth-transition">
+              <span>🔴</span><span id="lbl-fp-high">สำคัญมาก</span>
+            </button>
+            <button type="button" data-form-prio="medium" class="form-prio-btn py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 smooth-transition">
+              <span>🟡</span><span id="lbl-fp-medium">ปานกลาง</span>
+            </button>
+            <button type="button" data-form-prio="low" class="form-prio-btn py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 smooth-transition">
+              <span>🟢</span><span id="lbl-fp-low">ทั่วไป</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Title -->
+        <div>
+          <label id="lbl-form-title" for="field-title" class="block text-xs font-semibold theme-subtext mb-1.5">หัวข้อ</label>
+          <input id="field-title" type="text" required placeholder="เช่น ไอเดียคอนเทนต์ใหม่ หรือ เป้าหมายออกกำลังกาย" class="w-full px-3.5 py-2.5 rounded-2xl border theme-muted text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 smooth-transition" />
+        </div>
+
+        <!-- Content -->
+        <div>
+          <label id="lbl-form-content" for="field-content" class="block text-xs font-semibold theme-subtext mb-1.5">รายละเอียด</label>
+          <textarea id="field-content" rows="3" placeholder="พิมพ์ข้อความ บันทึกรายละเอียด หรือสิ่งที่ต้องทำ..." class="w-full px-3.5 py-2.5 rounded-2xl border theme-muted text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 smooth-transition resize-none"></textarea>
+        </div>
+
+        <!-- Goal Progress -->
+        <div id="goal-progress-group" class="hidden rounded-2xl p-3.5 border theme-muted">
+          <div class="flex items-center justify-between mb-2">
+            <label id="lbl-form-progress" for="field-progress" class="text-xs font-semibold text-emerald-600">ความคืบหน้าเป้าหมาย</label>
+            <span id="field-progress-label" class="text-xs font-bold text-emerald-600">0%</span>
+          </div>
+          <input id="field-progress" type="range" min="0" max="100" step="5" value="0" class="w-full goal-slider" />
+        </div>
+
+        <!-- Image Upload -->
+        <div>
+          <label id="lbl-form-image" class="block text-xs font-semibold theme-subtext mb-1.5">แนบรูปภาพ (ไม่บังคับ)</label>
+          <div id="image-upload-box" class="border-2 border-dashed rounded-2xl p-4 text-center hover:opacity-90 smooth-transition cursor-pointer" style="border-color: var(--border-col);">
+            <input id="field-image" type="file" accept="image/*" class="hidden" />
+            <div id="image-placeholder" class="flex flex-col items-center gap-1 theme-subtext">
+              <i data-lucide="image-plus" class="w-6 h-6 text-indigo-500"></i>
+              <span id="lbl-img-tap" class="text-xs font-medium">แตะเพื่อเลือกรูปภาพจากเครื่อง</span>
+            </div>
+            <div id="image-preview-wrap" class="hidden relative">
+              <img id="image-preview" src="" alt="Preview" class="max-h-44 w-full object-cover rounded-xl mx-auto" />
+              <button id="btn-remove-image" type="button" class="mt-2 inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span id="lbl-img-remove">ลบรูปภาพ</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="pt-2 flex items-center gap-2.5">
+          <button type="button" id="btn-cancel-modal" class="flex-1 py-3 rounded-2xl text-sm font-semibold theme-muted border active:scale-95 smooth-transition">
+            ยกเลิก
+          </button>
+          <button type="submit" id="btn-submit-modal" class="flex-[2] py-3 rounded-2xl text-sm font-semibold text-white theme-accent-bg active:scale-95 shadow-md smooth-transition">
+            บันทึกข้อมูล
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- iOS & Chrome Usage Guide Modal -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-fade-in">
+    <div class="theme-surface w-full max-w-md rounded-3xl border shadow-2xl overflow-hidden animate-modal-in p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background-color: var(--accent-soft); color: var(--accent-text);">
+            <i data-lucide="smartphone" class="w-5 h-5"></i>
+          </div>
+          <h3 id="lbl-guide-title" class="text-base font-bold">รันบน iOS และ Google Chrome</h3>
+        </div>
+        <button id="btn-close-guide" type="button" class="p-2 rounded-xl theme-subtext hover:opacity-75">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div class="p-3.5 rounded-2xl theme-muted border">
+          <p id="lbl-guide-ios-t" class="font-semibold mb-1">📱 บน iPhone / iPad (iOS)</p>
+          <p id="lbl-guide-ios-d" class="text-xs theme-subtext leading-relaxed">เปิดผ่าน Safari แล้วกดปุ่ม <strong>แชร์ (Share)</strong> → เลือก <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong> จะใช้งานได้เหมือนแอปเต็มจอ</p>
+        </div>
+        <div class="p-3.5 rounded-2xl theme-muted border">
+          <p id="lbl-guide-chr-t" class="font-semibold mb-1">💻 บน Google Chrome</p>
+          <p id="lbl-guide-chr-d" class="text-xs theme-subtext leading-relaxed">เปิดใช้งานได้ทันทีผ่านเบราว์เซอร์ หรือกดไอคอนติดตั้งแอปที่แถบ URL เพื่อแยกหน้าต่างใช้งานเหมือนแอปบนคอมพิวเตอร์</p>
+        </div>
+        <div class="p-3.5 rounded-2xl theme-muted border">
+          <p id="lbl-guide-save-t" class="font-semibold mb-1">💾 การเก็บข้อมูล</p>
+          <p id="lbl-guide-save-d" class="text-xs theme-subtext leading-relaxed">ข้อมูล รูปภาพ สติกเกอร์ แท็บ ภาษา และธีม UI ที่เลือกจะถูกบันทึกไว้ในเครื่องอัตโนมัติ</p>
+        </div>
+      </div>
+      <button id="btn-ok-guide" type="button" class="w-full py-3 rounded-2xl text-sm font-semibold text-white theme-accent-bg active:scale-95 smooth-transition">
+        เข้าใจแล้ว
+      </button>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-fade-in">
+    <div class="theme-surface w-full max-w-sm rounded-3xl border shadow-2xl p-6 text-center space-y-4 animate-modal-in">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center mx-auto">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 id="lbl-del-title" class="text-base font-bold">ยืนยันการลบรายการ?</h3>
+        <p id="lbl-del-desc" class="text-xs theme-subtext mt-1">รายการนี้จะถูกลบออกถาวรและไม่สามารถกู้คืนได้</p>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button id="btn-cancel-delete" type="button" class="flex-1 py-2.5 rounded-2xl text-sm font-semibold theme-muted border">ยกเลิก</button>
+        <button id="btn-confirm-delete" type="button" class="flex-1 py-2.5 rounded-2xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700">ลบรายการ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 smooth-transition">
+    <div class="bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+      <span id="toast-msg">บันทึกเรียบร้อย</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'ideaflow_items_v1';
+      const TABS_KEY = 'ideaflow_tabs_v1';
+      const THEME_KEY = 'ideaflow_theme_v1';
+      const LANG_KEY = 'ideaflow_lang_v1';
+      const EMAIL_KEY = 'ideaflow_email_v1';
+      const CLOUD_KEY = 'ideaflow_cloud_v1';
+      const VAULT_PREFIX = 'ideaflow_vault_';
+      const MAX_TABS = 10;
+
+      const STICKERS = ['', '💖', '🎀', '🧸', '🌟', '🌈', '🍓', '🍡', '🌸', '🐱', '🦄', '✨', '🚀', '☕', '🎨', '🍀', '🎵', '🔥'];
+
+      const I18N = {
+        th: {
+          flag: '🇹🇭',
+          code: 'TH',
+          subtitles: [
+            'จดบันทึก • ตั้งเป้าหมาย • เก็บไอเดีย ✨',
+            'วันนี้มีไอเดียคิ้วท์ๆ อะไรบ้างนะ? 💡',
+            'ค่อยๆ ก้าวไปทีละนิดสู่เป้าหมาย 🎯',
+            'เก็บทุกความทรงจำและแรงบันดาลใจ 💖'
+          ],
+          syncBtn: 'ซิงค์อีเมล',
+          themeBtn: 'ธีม UI',
+          mobileBtn: 'ใช้งานบนมือถือ',
+          newBtn: 'สร้างใหม่',
+          statTotal: 'ทั้งหมด',
+          statGoals: 'เป้าหมาย',
+          statTabs: 'แท็บหมวดหมู่',
+          searchPlaceholder: 'ค้นหาบันทึก เป้าหมาย ไอเดีย...',
+          searchCute: 'ค้นหาด่วน',
+          tabAll: 'ทั้งหมด',
+          manageTabsBtn: 'ตั้งค่าแท็บ',
+          mobAll: 'ทั้งหมด',
+          mobTabs: 'แท็บ',
+          mobSync: 'ซิงค์เมล',
+          mobGuide: 'iOS',
+          prioPrefix: 'ความสำคัญ:',
+          prioAll: 'ทุกระดับ',
+          prioHighChip: '🔴 สำคัญมาก',
+          prioMedChip: '🟡 ปานกลาง',
+          prioLowChip: '🟢 ทั่วไป',
+          prioHigh: 'สำคัญมาก',
+          prioMedium: 'ปานกลาง',
+          prioLow: 'ทั่วไป',
+          progressLabel: 'ความคืบหน้า',
+          editBtn: 'แก้ไข',
+          pinTitle: 'ปักหมุด',
+          deleteTitle: 'ลบ',
+          emptyTitle: 'ยังไม่มีรายการในหมวดนี้',
+          emptyDesc: 'ลองกดปุ่มสร้างใหม่เพื่อเริ่มจดบันทึก ตั้งเป้าหมาย หรือเก็บไอเดียพร้อมสติกเกอร์น่ารักๆ ได้เลย',
+          emptyBtn: 'เพิ่มรายการแรก',
+          tabsModalTitle: 'จัดการแท็บหัวข้อ (สูงสุด 10 แท็บ)',
+          tabsCountSub: 'ใช้งานอยู่ {n} / 10 แท็บ',
+          addTabHead: 'เพิ่มแท็บใหม่',
+          newTabPh: 'ตั้งชื่อแท็บ เช่น งาน, ท่องเที่ยว...',
+          addTabBtn: '+ เพิ่ม',
+          tabIsGoal: 'มีแถบความคืบหน้า (0-100%) เหมือนแท็บเป้าหมาย',
+          tabsFullMsg: 'แท็บเต็ม 10 แท็บแล้ว! กรุณาลบแท็บเดิมออกก่อนจึงจะเพิ่มแท็บใหม่ได้',
+          tabRenamePh: 'ชื่อแท็บ',
+          tabSave: 'บันทึก',
+          tabMinOne: 'ต้องมีแท็บอย่างน้อย 1 แท็บ',
+          syncTitle: 'ซิงค์ข้อมูลผ่านอีเมล',
+          syncSub: 'ผูกบัญชีอีเมลเพื่อกู้คืนและซิงค์ข้อมูลอัตโนมัติ',
+          syncEmailLabel: 'อีเมลของคุณ',
+          syncConnectBtn: 'ซิงค์เลย',
+          syncConnected: '✅ เชื่อมต่อแล้ว',
+          backupTitle: 'สำรอง / ย้ายข้อมูลข้ามเครื่อง (iOS ↔ Chrome)',
+          exportBtn: 'ส่งออกไฟล์สำรอง',
+          importBtn: 'นำเข้าไฟล์สำรอง',
+          syncNote: 'หมายเหตุ: ในหน้าตัวอย่างนี้ระบบจะจำลองการซิงค์แยกตามอีเมลไว้ในเครื่อง และรองรับไฟล์สำรอง .json เพื่อย้ายข้อมูลระหว่าง iOS และ Chrome ได้ทันที',
+          themeTitle: 'ตั้งค่าธีม UI (4 สไตล์)',
+          themeSub: 'เลือกบรรยากาศที่ชอบได้เลย เปลี่ยนทันทีแบบสมูท',
+          thLight: 'สว่างมินิมอล',
+          thLightSub: 'สะอาดตา อ่านง่าย',
+          thDark: 'Dark Mode',
+          thDarkSub: 'ถนอมสายตายามค่ำ',
+          thCute: 'Cute Mode',
+          thCuteSub: 'พาสเทลคิ้วท์ๆ สดใส',
+          thMatcha: 'Matcha Calm',
+          thMatchaSub: 'เขียวละมุน โฟกัสดี',
+          modalCreate: 'สร้างรายการใหม่',
+          modalEdit: 'แก้ไขรายการ',
+          formType: 'แท็บหมวดหมู่',
+          formSticker: 'สติกเกอร์ / อิโมจิน่ารัก ✨',
+          stickerNone: 'ไม่มี',
+          formPrio: 'ระดับความสำคัญ',
+          formTitle: 'หัวข้อ',
+          formTitlePh: 'เช่น ไอเดียคอนเทนต์ใหม่ หรือ เป้าหมายออกกำลังกาย',
+          formContent: 'รายละเอียด',
+          formContentPh: 'พิมพ์ข้อความ บันทึกรายละเอียด หรือสิ่งที่ต้องทำ...',
+          formProgress: 'ความคืบหน้าเป้าหมาย',
+          formImage: 'แนบรูปภาพ (ไม่บังคับ)',
+          imgTap: 'แตะเพื่อเลือกรูปภาพจากเครื่อง',
+          imgRemove: 'ลบรูปภาพ',
+          cancelBtn: 'ยกเลิก',
+          saveBtn: 'บันทึกข้อมูล',
+          guideTitle: 'รันบน iOS และ Google Chrome',
+          guideIosT: '📱 บน iPhone / iPad (iOS)',
+          guideIosD: 'เปิดผ่าน Safari แล้วกดปุ่ม <strong>แชร์ (Share)</strong> → เลือก <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong> จะใช้งานได้เหมือนแอปเต็มจอ',
+          guideChrT: '💻 บน Google Chrome',
+          guideChrD: 'เปิดใช้งานได้ทันทีผ่านเบราว์เซอร์ หรือกดไอคอนติดตั้งแอปที่แถบ URL เพื่อแยกหน้าต่างใช้งานเหมือนแอปบนคอมพิวเตอร์',
+          guideSaveT: '💾 การเก็บข้อมูล',
+          guideSaveD: 'ข้อมูล รูปภาพ สติกเกอร์ แท็บ ภาษา และธีม UI ที่เลือกจะถูกบันทึกไว้ในเครื่องอัตโนมัติ',
+          guideOk: 'เข้าใจแล้ว',
+          delTitle: 'ยืนยันการลบรายการ?',
+          delDesc: 'รายการนี้จะถูกลบออกถาวรและไม่สามารถกู้คืนได้',
+          delConfirm: 'ลบรายการ',
+          toastTheme: 'เปลี่ยนเป็นธีม ',
+          toastLang: 'เปลี่ยนเป็นภาษาไทยแล้ว 🇹🇭',
+          toastUpdated: 'อัปเดตรายการเรียบร้อย ✨',
+          toastAdded: 'เพิ่มรายการใหม่เรียบร้อย ✨',
+          toastPinned: 'ปักหมุดไว้ด้านบนแล้ว 📌',
+          toastUnpinned: 'ยกเลิกการปักหมุดแล้ว',
+          toastGoalDone: 'ยินดีด้วย! เป้าหมายสำเร็จ 100% 🎉',
+          toastDeleted: 'ลบรายการเรียบร้อย',
+          toastTabAdded: 'เพิ่มแท็บใหม่เรียบร้อย 🏷️',
+          toastTabUpdated: 'อัปเดตชื่อแท็บแล้ว ✨',
+          toastTabDeleted: 'ลบแท็บเรียบร้อย',
+          toastTabReordered: 'จัดเรียงลำดับแท็บเรียบร้อย ✨',
+          toastTabFull: 'เต็ม 10 แท็บแล้ว! ลบแท็บเดิมก่อนเพิ่มใหม่ ⚠️',
+          toastSynced: 'ซิงค์ข้อมูลกับอีเมลเรียบร้อย 📧',
+          toastExported: 'ส่งออกไฟล์สำรองเรียบร้อย 💾',
+          toastImported: 'นำเข้าข้อมูลจากไฟล์สำรองสำเร็จ ✨',
+          toastImportErr: 'ไฟล์ไม่ถูกต้อง กรุณาเลือกไฟล์ .json ที่ส่งออกจาก IdeaFlow',
+          toastStorageFull: 'พื้นที่จัดเก็บเต็ม ลองลดขนาดรูปภาพ',
+          dateLocale: 'th-TH'
+        },
+        en: {
+          flag: '🇬🇧',
+          code: 'EN',
+          subtitles: [
+            'Notes • Goals • Creative Ideas ✨',
+            'What cute ideas are on your mind today? 💡',
+            'Small steps every day toward your goals 🎯',
+            'Capture every spark and memory 💖'
+          ],
+          syncBtn: 'Email Sync',
+          themeBtn: 'Themes',
+          mobileBtn: 'Mobile App',
+          newBtn: 'New Item',
+          statTotal: 'Total',
+          statGoals: 'Goals',
+          statTabs: 'Tabs',
+          searchPlaceholder: 'Search notes, goals, ideas...',
+          searchCute: 'Quick Search',
+          tabAll: 'All',
+          manageTabsBtn: 'Edit Tabs',
+          mobAll: 'All',
+          mobTabs: 'Tabs',
+          mobSync: 'Sync',
+          mobGuide: 'iOS',
+          prioPrefix: 'Priority:',
+          prioAll: 'All',
+          prioHighChip: '🔴 High',
+          prioMedChip: '🟡 Medium',
+          prioLowChip: '🟢 Normal',
+          prioHigh: 'High',
+          prioMedium: 'Medium',
+          prioLow: 'Normal',
+          progressLabel: 'Progress',
+          editBtn: 'Edit',
+          pinTitle: 'Pin',
+          deleteTitle: 'Delete',
+          emptyTitle: 'Nothing here yet',
+          emptyDesc: 'Tap New Item to jot down a note, set a goal, or save an idea with cute stickers!',
+          emptyBtn: 'Add First Item',
+          tabsModalTitle: 'Customize Tabs (Max 10 Tabs)',
+          tabsCountSub: 'Using {n} / 10 tabs',
+          addTabHead: 'Add New Tab',
+          newTabPh: 'Tab name e.g. Work, Travel...',
+          addTabBtn: '+ Add',
+          tabIsGoal: 'Include progress bar (0-100%) like Goals',
+          tabsFullMsg: 'Maximum 10 tabs reached! Please remove an existing tab before adding a new one.',
+          tabRenamePh: 'Tab name',
+          tabSave: 'Save',
+          tabMinOne: 'At least 1 tab is required',
+          syncTitle: 'Email Sync & Backup',
+          syncSub: 'Link your email to restore & sync your workspace',
+          syncEmailLabel: 'Your Email',
+          syncConnectBtn: 'Sync Now',
+          syncConnected: '✅ Connected',
+          backupTitle: 'Backup / Transfer (iOS ↔ Chrome)',
+          exportBtn: 'Export Backup',
+          importBtn: 'Import Backup',
+          syncNote: 'Note: In this preview, email sync saves and restores your workspace by email locally, and .json backup lets you transfer data between iOS and Chrome.',
+          themeTitle: 'UI Theme Settings (4 Styles)',
+          themeSub: 'Pick your favorite vibe — switches smoothly',
+          thLight: 'Clean Light',
+          thLightSub: 'Crisp & minimal',
+          thDark: 'Dark Mode',
+          thDarkSub: 'Easy on the eyes',
+          thCute: 'Cute Mode',
+          thCuteSub: 'Sweet pastel pink',
+          thMatcha: 'Matcha Calm',
+          thMatchaSub: 'Soft sage & focus',
+          modalCreate: 'Create New Item',
+          modalEdit: 'Edit Item',
+          formType: 'Category Tab',
+          formSticker: 'Cute Sticker / Emoji ✨',
+          stickerNone: 'None',
+          formPrio: 'Priority Level',
+          formTitle: 'Title',
+          formTitlePh: 'e.g. New content idea or Morning workout goal',
+          formContent: 'Details',
+          formContentPh: 'Write your note, goal steps, or bright idea...',
+          formProgress: 'Goal Progress',
+          formImage: 'Attach Image (Optional)',
+          imgTap: 'Tap to choose an image from device',
+          imgRemove: 'Remove Image',
+          cancelBtn: 'Cancel',
+          saveBtn: 'Save Item',
+          guideTitle: 'Run on iOS & Google Chrome',
+          guideIosT: '📱 On iPhone / iPad (iOS)',
+          guideIosD: 'Open in Safari, tap <strong>Share</strong> → <strong>Add to Home Screen</strong> to use it like a native full-screen app.',
+          guideChrT: '💻 On Google Chrome',
+          guideChrD: 'Use directly in the browser, or click the Install icon in the address bar to launch in its own app window.',
+          guideSaveT: '💾 Local Storage',
+          guideSaveD: 'Your notes, images, stickers, custom tabs, language, and theme are saved automatically on your device.',
+          guideOk: 'Got it',
+          delTitle: 'Delete this item?',
+          delDesc: 'This item will be permanently removed and cannot be undone.',
+          delConfirm: 'Delete',
+          toastTheme: 'Switched to ',
+          toastLang: 'Switched to English 🇬🇧',
+          toastUpdated: 'Item updated ✨',
+          toastAdded: 'New item added ✨',
+          toastPinned: 'Pinned to top 📌',
+          toastUnpinned: 'Unpinned',
+          toastGoalDone: 'Awesome! Goal 100% completed 🎉',
+          toastDeleted: 'Item deleted',
+          toastTabAdded: 'New tab added 🏷️',
+          toastTabUpdated: 'Tab updated ✨',
+          toastTabDeleted: 'Tab removed',
+          toastTabReordered: 'Tab order updated ✨',
+          toastTabFull: '10 tabs limit reached! Remove a tab first ⚠️',
+          toastSynced: 'Synced with email 📧',
+          toastExported: 'Backup exported 💾',
+          toastImported: 'Backup restored ✨',
+          toastImportErr: 'Invalid file. Please choose a .json backup from IdeaFlow.',
+          toastStorageFull: 'Storage full — try a smaller image',
+          dateLocale: 'en-US'
+        }
+      };
+
+      const THEME_META = {
+        light: { emoji: '☀️', th: 'สว่างมินิมอล', en: 'Clean Light', badge: '✨' },
+        dark: { emoji: '🌙', th: 'Dark Mode', en: 'Dark Mode', badge: '🌙' },
+        cute: { emoji: '🎀', th: 'Cute Mode', en: 'Cute Mode', badge: '💖' },
+        matcha: { emoji: '🍵', th: 'Matcha Calm', en: 'Matcha Calm', badge: '🍀' }
+      };
+
+      const defaultTabs = [
+        { id: 'note', icon: '📝', nameTh: 'จดบันทึก', nameEn: 'Notes', isGoal: false },
+        { id: 'goal', icon: '🎯', nameTh: 'เป้าหมาย', nameEn: 'Goals', isGoal: true },
+        { id: 'idea', icon: '💡', nameTh: 'ไอเดีย', nameEn: 'Ideas', isGoal: false }
+      ];
+
+      const defaultItems = [
+        {
+          id: 'item-1',
+          type: 'goal',
+          sticker: '🚀',
+          title: 'เปิดตัวแอปจดบันทึกเวอร์ชันแรก / Launch v1 App',
+          content: 'ออกแบบหน้าจอให้ใช้งานง่าย รองรับข้อความ รูปภาพ สติกเกอร์ แท็บตั้งชื่อเองได้สูงสุด 10 แท็บ และซิงค์อีเมล',
+          priority: 'high',
+          progress: 75,
+          imageDataUrl: null,
+          pinned: true,
+          createdAt: Date.now() - 1000 * 60 * 60 * 5
+        },
+        {
+          id: 'item-2',
+          type: 'idea',
+          sticker: '☕',
+          title: 'โหมดโฟกัส 25 นาที + เพลง Lo-fi / Focus Mode',
+          content: 'เพิ่มปุ่มจับเวลา Pomodoro ในหน้าเป้าหมาย ช่วยให้ทำงานสำคัญเสร็จไวขึ้น',
+          priority: 'medium',
+          progress: 0,
+          imageDataUrl: null,
+          pinned: false,
+          createdAt: Date.now() - 1000 * 60 * 60 * 12
+        },
+        {
+          id: 'item-3',
+          type: 'note',
+          sticker: '🎀',
+          title: 'เช็กลิสต์เตรียมตัวประชุมวันจันทร์',
+          content: '1. สรุปตัวเลขประจำสัปดาห์\n2. เตรียมสไลด์เดโม UI ใหม่\n3. รวบรวมฟีดแบ็กจากทีมออกแบบ',
+          priority: 'high',
+          progress: 0,
+          imageDataUrl: null,
+          pinned: false,
+          createdAt: Date.now() - 1000 * 60 * 60 * 24
+        },
+        {
+          id: 'item-4',
+          type: 'note',
+          sticker: '🌸',
+          title: 'หนังสือที่อยากอ่านเดือนนี้ / Reading List',
+          content: 'Atomic Habits — โฟกัสการสร้างนิสัยเล็กๆ วันละ 1% ให้ต่อเนื่อง',
+          priority: 'low',
+          progress: 0,
+          imageDataUrl: null,
+          pinned: false,
+          createdAt: Date.now() - 1000 * 60 * 60 * 48
+        }
+      ];
+
+      let state = {
+        items: [],
+        tabs: [],
+        theme: 'light',
+        lang: 'th',
+        syncedEmail: '',
+        cloudUrl: '',
+        lastSyncedAt: null,
+        activeTab: 'all',
+        priorityFilter: 'all',
+        searchQuery: '',
+        formType: 'note',
+        formPriority: 'medium',
+        formSticker: '✨',
+        formImageDataUrl: null,
+        pendingDeleteId: null,
+        subtitleIdx: 0
+      };
+
+      function t() {
+        return I18N[state.lang] || I18N.th;
+      }
+
+      function getTabLabel(tabObj) {
+        if (!tabObj) return '';
+        if (tabObj.customName) return tabObj.customName;
+        return state.lang === 'en' ? (tabObj.nameEn || tabObj.nameTh) : (tabObj.nameTh || tabObj.nameEn);
+      }
+
+      function loadState() {
+        try {
+          const savedTheme = localStorage.getItem(THEME_KEY);
+          if (savedTheme && THEME_META[savedTheme]) state.theme = savedTheme;
+
+          const savedLang = localStorage.getItem(LANG_KEY);
+          if (savedLang && I18N[savedLang]) state.lang = savedLang;
+
+          const savedEmail = localStorage.getItem(EMAIL_KEY);
+          if (savedEmail) state.syncedEmail = savedEmail;
+          const savedCloud = localStorage.getItem(CLOUD_KEY);
+          if (savedCloud) state.cloudUrl = savedCloud;
+          const params = new URLSearchParams(window.location.search);
+          if (params.get('email')) {
+            state.syncedEmail = params.get('email').trim().toLowerCase();
+            localStorage.setItem(EMAIL_KEY, state.syncedEmail);
+          }
+          if (params.get('cloud')) {
+            state.cloudUrl = params.get('cloud').trim().replace(/\/$/, '');
+            localStorage.setItem(CLOUD_KEY, state.cloudUrl);
+          }
+
+          const rawTabs = localStorage.getItem(TABS_KEY);
+          if (rawTabs) {
+            const parsedTabs = JSON.parse(rawTabs);
+            if (Array.isArray(parsedTabs) && parsedTabs.length > 0) {
+              state.tabs = parsedTabs.slice(0, MAX_TABS);
+            }
+          }
+          if (state.tabs.length === 0) state.tabs = defaultTabs.map(x => ({ ...x }));
+
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              state.items = parsed;
+              return;
+            }
+          }
+        } catch (e) {}
+        state.items = defaultItems.slice();
+      }
+
+      function getCloudEndpoint() {
+        if (!state.syncedEmail || !state.cloudUrl) return '';
+        const cleanBase = state.cloudUrl.replace(/\/$/, '');
+        if (!cleanBase.startsWith('https://')) return '';
+        const safeEmail = state.syncedEmail.toLowerCase().replace(/[^a-z0-9]/g, '_');
+        return cleanBase + '/ideaflow/' + safeEmail + '.json';
+      }
+
+      async function pushToCloud(payload) {
+        const endpoint = getCloudEndpoint();
+        if (!endpoint) return;
+        try {
+          await fetch(endpoint, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        } catch (e) {}
+      }
+
+      async function pullFromCloud() {
+        const endpoint = getCloudEndpoint();
+        if (!endpoint) return null;
+        try {
+          const res = await fetch(endpoint);
+          if (!res.ok) return null;
+          return await res.json();
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function persistWorkspaceToEmailVault() {
+        if (!state.syncedEmail) return;
+        try {
+          const payload = {
+            items: state.items,
+            tabs: state.tabs,
+            theme: state.theme,
+            lang: state.lang,
+            updatedAt: Date.now()
+          };
+          localStorage.setItem(VAULT_PREFIX + state.syncedEmail.toLowerCase(), JSON.stringify(payload));
+          state.lastSyncedAt = payload.updatedAt;
+          pushToCloud(payload);
+        } catch (e) {}
+      }
+
+      function saveItems() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+          persistWorkspaceToEmailVault();
+        } catch (e) {
+          showToast(t().toastStorageFull);
+        }
+      }
+
+      function saveTabs() {
+        try {
+          localStorage.setItem(TABS_KEY, JSON.stringify(state.tabs));
+          persistWorkspaceToEmailVault();
+        } catch (e) {}
+      }
+
+      function updateSyncUI() {
+        const dict = t();
+        const syncBtnLbl = document.getElementById('lbl-sync-btn');
+        const statusBox = document.getElementById('sync-status-box');
+        const activeEmailEl = document.getElementById('sync-active-email');
+        const lastTimeEl = document.getElementById('sync-last-time');
+        const emailInput = document.getElementById('sync-email-input');
+        const cloudInput = document.getElementById('sync-cloud-input');
+        if (cloudInput) cloudInput.value = state.cloudUrl || '';
+
+        if (state.syncedEmail) {
+          syncBtnLbl.textContent = state.syncedEmail;
+          statusBox.classList.remove('hidden');
+          activeEmailEl.textContent = state.syncedEmail;
+          emailInput.value = state.syncedEmail;
+          lastTimeEl.textContent = state.lastSyncedAt ? formatTime(state.lastSyncedAt) : '';
+        } else {
+          syncBtnLbl.textContent = dict.syncBtn;
+          statusBox.classList.add('hidden');
+        }
+      }
+
+      function applyLanguage(lang) {
+        if (!I18N[lang]) lang = 'th';
+        state.lang = lang;
+        document.documentElement.lang = lang;
+        try {
+          localStorage.setItem(LANG_KEY, lang);
+        } catch (e) {}
+
+        const dict = t();
+        document.getElementById('lang-flag').textContent = dict.flag;
+        document.getElementById('lang-code').textContent = dict.code;
+        document.getElementById('lbl-theme-btn').textContent = dict.themeBtn;
+        document.getElementById('lbl-mobile-btn').textContent = dict.mobileBtn;
+        document.getElementById('lbl-new-desktop').textContent = dict.newBtn;
+
+        document.getElementById('lbl-stat-total').textContent = dict.statTotal;
+        document.getElementById('lbl-stat-goals').textContent = dict.statGoals;
+        document.getElementById('lbl-stat-tabs').textContent = dict.statTabs;
+        document.getElementById('search-input').placeholder = dict.searchPlaceholder;
+        document.getElementById('lbl-search-cute').innerHTML = '<span>🔎</span><span>' + dict.searchCute + '</span>';
+        document.getElementById('lbl-manage-tabs').textContent = dict.manageTabsBtn;
+
+        document.getElementById('mob-lbl-all').textContent = dict.mobAll;
+        document.getElementById('mob-lbl-tabs').textContent = dict.mobTabs;
+        document.getElementById('mob-lbl-sync').textContent = dict.mobSync;
+        document.getElementById('mob-lbl-guide').textContent = dict.mobGuide;
+
+        document.getElementById('lbl-prio-prefix').textContent = dict.prioPrefix;
+        const prioMap = { all: dict.prioAll, high: dict.prioHighChip, medium: dict.prioMedChip, low: dict.prioLowChip };
+        document.querySelectorAll('.prio-btn').forEach(btn => {
+          btn.textContent = prioMap[btn.dataset.priority] || btn.textContent;
+        });
+
+        document.getElementById('lbl-empty-title').textContent = dict.emptyTitle;
+        document.getElementById('lbl-empty-desc').textContent = dict.emptyDesc;
+        document.getElementById('lbl-empty-btn').textContent = dict.emptyBtn;
+
+        document.getElementById('lbl-tabs-modal-title').textContent = dict.tabsModalTitle;
+        document.getElementById('lbl-add-tab-head').textContent = dict.addTabHead;
+        document.getElementById('new-tab-name').placeholder = dict.newTabPh;
+        document.getElementById('btn-add-tab-submit').textContent = dict.addTabBtn;
+        document.getElementById('lbl-tab-is-goal').textContent = dict.tabIsGoal;
+        document.getElementById('lbl-tabs-full-msg').textContent = dict.tabsFullMsg;
+
+        document.getElementById('lbl-sync-title').textContent = dict.syncTitle;
+        document.getElementById('lbl-sync-sub').textContent = dict.syncSub;
+        document.getElementById('lbl-sync-email-label').textContent = dict.syncEmailLabel;
+        document.getElementById('btn-sync-connect').textContent = dict.syncConnectBtn;
+        document.getElementById('lbl-sync-connected').textContent = dict.syncConnected;
+        document.getElementById('lbl-backup-title').textContent = dict.backupTitle;
+        document.getElementById('lbl-export-btn').textContent = dict.exportBtn;
+        document.getElementById('lbl-import-btn').textContent = dict.importBtn;
+        document.getElementById('lbl-sync-note').textContent = dict.syncNote;
+
+        document.getElementById('lbl-theme-title').textContent = dict.themeTitle;
+        document.getElementById('lbl-theme-sub').textContent = dict.themeSub;
+        document.getElementById('lbl-th-light').textContent = dict.thLight;
+        document.getElementById('lbl-th-light-sub').textContent = dict.thLightSub;
+        document.getElementById('lbl-th-dark').textContent = dict.thDark;
+        document.getElementById('lbl-th-dark-sub').textContent = dict.thDarkSub;
+        document.getElementById('lbl-th-cute').textContent = dict.thCute;
+        document.getElementById('lbl-th-cute-sub').textContent = dict.thCuteSub;
+        document.getElementById('lbl-th-matcha').textContent = dict.thMatcha;
+        document.getElementById('lbl-th-matcha-sub').textContent = dict.thMatchaSub;
+
+        document.getElementById('lbl-form-type').textContent = dict.formType;
+        document.getElementById('lbl-form-sticker').textContent = dict.formSticker;
+        document.getElementById('lbl-form-prio').textContent = dict.formPrio;
+        document.getElementById('lbl-fp-high').textContent = dict.prioHigh;
+        document.getElementById('lbl-fp-medium').textContent = dict.prioMedium;
+        document.getElementById('lbl-fp-low').textContent = dict.prioLow;
+        document.getElementById('lbl-form-title').textContent = dict.formTitle;
+        document.getElementById('field-title').placeholder = dict.formTitlePh;
+        document.getElementById('lbl-form-content').textContent = dict.formContent;
+        document.getElementById('field-content').placeholder = dict.formContentPh;
+        document.getElementById('lbl-form-progress').textContent = dict.formProgress;
+        document.getElementById('lbl-form-image').textContent = dict.formImage;
+        document.getElementById('lbl-img-tap').textContent = dict.imgTap;
+        document.getElementById('lbl-img-remove').textContent = dict.imgRemove;
+        document.getElementById('btn-cancel-modal').textContent = dict.cancelBtn;
+        document.getElementById('btn-submit-modal').textContent = dict.saveBtn;
+
+        document.getElementById('lbl-guide-title').textContent = dict.guideTitle;
+        document.getElementById('lbl-guide-ios-t').textContent = dict.guideIosT;
+        document.getElementById('lbl-guide-ios-d').innerHTML = dict.guideIosD;
+        document.getElementById('lbl-guide-chr-t').textContent = dict.guideChrT;
+        document.getElementById('lbl-guide-chr-d').textContent = dict.guideChrD;
+        document.getElementById('lbl-guide-save-t').textContent = dict.guideSaveT;
+        document.getElementById('lbl-guide-save-d').textContent = dict.guideSaveD;
+        document.getElementById('btn-ok-guide').textContent = dict.guideOk;
+
+        document.getElementById('lbl-del-title').textContent = dict.delTitle;
+        document.getElementById('lbl-del-desc').textContent = dict.delDesc;
+        document.getElementById('btn-cancel-delete').textContent = dict.cancelBtn;
+        document.getElementById('btn-confirm-delete').textContent = dict.delConfirm;
+
+        const subEl = document.getElementById('animated-subtitle');
+        if (subEl) {
+          subEl.textContent = dict.subtitles[state.subtitleIdx % dict.subtitles.length];
+        }
+
+        updateSyncUI();
+        renderTabs();
+        renderManageTabsList();
+        renderStickerPicker();
+        renderCards();
+      }
+
+      function applyTheme(themeName) {
+        if (!THEME_META[themeName]) themeName = 'light';
+        state.theme = themeName;
+        document.documentElement.setAttribute('data-theme', themeName);
+        document.getElementById('current-theme-emoji').textContent = THEME_META[themeName].emoji;
+        document.getElementById('header-cute-badge').textContent = THEME_META[themeName].badge;
+
+        document.querySelectorAll('.theme-choice-btn').forEach(btn => {
+          const isSelected = btn.dataset.selectTheme === themeName;
+          btn.style.boxShadow = isSelected ? '0 0 0 3px var(--accent)' : 'none';
+        });
+
+        try {
+          localStorage.setItem(THEME_KEY, themeName);
+          persistWorkspaceToEmailVault();
+        } catch (e) {}
+      }
+
+      function startSubtitleRotation() {
+        const el = document.getElementById('animated-subtitle');
+        if (!el) return;
+        setInterval(() => {
+          const subs = t().subtitles;
+          state.subtitleIdx = (state.subtitleIdx + 1) % subs.length;
+          el.classList.remove('animate-subtitle');
+          void el.offsetWidth;
+          el.textContent = subs[state.subtitleIdx];
+          el.classList.add('animate-subtitle');
+        }, 4200);
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2400);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatTime(ts) {
+        const d = new Date(ts);
+        return d.toLocaleDateString(t().dateLocale, { day: 'numeric', month: 'short' });
+      }
+
+      function getTabById(tabId) {
+        return state.tabs.find(tb => tb.id === tabId) || state.tabs[0];
+      }
+
+      function getPriorityMeta(prio) {
+        const dict = t();
+        if (prio === 'high') {
+          return { label: dict.prioHigh, dot: 'bg-rose-500', badgeClass: 'bg-rose-500/15 text-rose-500', rank: 3 };
+        }
+        if (prio === 'medium') {
+          return { label: dict.prioMedium, dot: 'bg-amber-400', badgeClass: 'bg-amber-500/15 text-amber-600', rank: 2 };
+        }
+        return { label: dict.prioLow, dot: 'bg-emerald-500', badgeClass: 'bg-emerald-500/15 text-emerald-600', rank: 1 };
+      }
+
+      function renderStats() {
+        document.getElementById('stat-total').textContent = state.items.length;
+        const goalTabIds = new Set(state.tabs.filter(tb => tb.isGoal).map(tb => tb.id));
+        document.getElementById('stat-goals').textContent = state.items.filter(i => goalTabIds.has(i.type)).length;
+        document.getElementById('stat-tabs').textContent = state.tabs.length + '/' + MAX_TABS;
+      }
+
+      function renderTabs() {
+        const container = document.getElementById('tabs-container');
+        const dict = t();
+        const allActive = state.activeTab === 'all';
+        let html = `
+          <button type="button" data-tab="all" class="tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap smooth-transition" style="background-color: ${allActive ? 'var(--surface)' : 'transparent'}; color: ${allActive ? 'var(--text-main)' : 'var(--text-sub)'}; box-shadow: ${allActive ? '0 2px 8px rgba(0,0,0,0.06)' : 'none'};">
+            ${escapeHtml(dict.tabAll)}
+          </button>
+        `;
+        html += state.tabs.map(tb => {
+          const active = state.activeTab === tb.id;
+          return `
+            <button type="button" data-tab="${escapeHtml(tb.id)}" data-draggable="true" class="tab-btn px-3.5 py-2 rounded-xl text-sm ${active ? 'font-semibold' : 'font-medium'} whitespace-nowrap smooth-transition" style="background-color: ${active ? 'var(--surface)' : 'transparent'}; color: ${active ? 'var(--text-main)' : 'var(--text-sub)'}; box-shadow: ${active ? '0 2px 8px rgba(0,0,0,0.06)' : 'none'};">
+              ${escapeHtml(tb.icon)} ${escapeHtml(getTabLabel(tb))}
+            </button>
+          `;
+        }).join('');
+        container.innerHTML = html;
+      }
+
+      function renderManageTabsList() {
+        const dict = t();
+        const count = state.tabs.length;
+        document.getElementById('lbl-tabs-count-sub').textContent = dict.tabsCountSub.replace('{n}', count);
+        document.getElementById('lbl-tabs-limit-pill').textContent = count + '/' + MAX_TABS;
+        const fullBanner = document.getElementById('tabs-full-banner');
+        fullBanner.classList.toggle('hidden', count < MAX_TABS);
+
+        const list = document.getElementById('manage-tabs-list');
+        list.innerHTML = state.tabs.map(tb => `
+          <div class="flex items-center gap-2 p-2.5 rounded-2xl theme-muted border" data-manage-tab-id="${escapeHtml(tb.id)}">
+            <span class="text-lg pl-1">${escapeHtml(tb.icon)}</span>
+            <input type="text" maxlength="24" value="${escapeHtml(getTabLabel(tb))}" data-rename-input="${escapeHtml(tb.id)}" placeholder="${escapeHtml(dict.tabRenamePh)}" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border theme-surface text-sm focus:outline-none" />
+            <button type="button" data-save-tab="${escapeHtml(tb.id)}" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-white theme-accent-bg active:scale-95 smooth-transition">
+              ${escapeHtml(dict.tabSave)}
+            </button>
+            <button type="button" data-del-tab="${escapeHtml(tb.id)}" class="p-1.5 rounded-xl text-rose-500 hover:bg-rose-500/15 smooth-transition" title="${escapeHtml(dict.deleteTitle)}">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `).join('');
+
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      }
+
+      function renderFormTypeSelector() {
+        const container = document.getElementById('form-type-container');
+        container.innerHTML = state.tabs.map(tb => {
+          const active = state.formType === tb.id;
+          return `
+            <button type="button" data-form-type="${escapeHtml(tb.id)}" class="form-type-btn shrink-0 py-2 px-3 rounded-2xl border-2 text-xs sm:text-sm font-semibold flex items-center gap-1.5 smooth-transition" style="border-color: ${active ? 'var(--accent)' : 'var(--border-col)'}; background-color: ${active ? 'var(--accent-soft)' : 'var(--surface)'}; color: ${active ? 'var(--accent-text)' : 'var(--text-sub)'};">
+              <span>${escapeHtml(tb.icon)}</span>
+              <span>${escapeHtml(getTabLabel(tb))}</span>
+            </button>
+          `;
+        }).join('');
+
+        const selectedTab = getTabById(state.formType);
+        const goalGroup = document.getElementById('goal-progress-group');
+        if (selectedTab && selectedTab.isGoal) {
+          goalGroup.classList.remove('hidden');
+        } else {
+          goalGroup.classList.add('hidden');
+        }
+      }
+
+      function renderStickerPicker() {
+        const container = document.getElementById('sticker-picker');
+        const noneLabel = t().stickerNone;
+        container.innerHTML = STICKERS.map(st => {
+          const active = state.formSticker === st;
+          const label = st === '' ? noneLabel : st;
+          return `
+            <button type="button" data-sticker="${escapeHtml(st)}" class="sticker-opt shrink-0 px-2.5 h-9 rounded-xl border text-sm font-medium smooth-transition ${active ? 'scale-110 border-2' : 'opacity-75 hover:opacity-100'}" style="${active ? 'border-color: var(--accent); background-color: var(--accent-soft);' : 'border-color: var(--border-col); background-color: var(--surface-muted);'}">
+              ${label}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderCards() {
+        renderStats();
+        const grid = document.getElementById('cards-grid');
+        const empty = document.getElementById('empty-state');
+        const dict = t();
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = state.items
+          .filter(item => {
+            if (state.activeTab !== 'all' && item.type !== state.activeTab) return false;
+            if (state.priorityFilter !== 'all' && item.priority !== state.priorityFilter) return false;
+            if (q) {
+              const hay = (item.title + ' ' + item.content + ' ' + (item.sticker || '')).toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => {
+            if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+            const rankDiff = getPriorityMeta(b.priority).rank - getPriorityMeta(a.priority).rank;
+            if (rankDiff !== 0) return rankDiff;
+            return b.createdAt - a.createdAt;
+          });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        grid.innerHTML = filtered.map((item, idx) => {
+          const tabObj = getTabById(item.type);
+          const pMeta = getPriorityMeta(item.priority);
+          const isGoal = Boolean(tabObj && tabObj.isGoal);
+          const progress = Number(item.progress || 0);
+          const delay = Math.min(idx * 45, 270);
+
+          return `
+            <article class="theme-surface rounded-3xl border ${item.pinned ? 'ring-2 ring-indigo-400/50' : ''} p-4.5 card-hover animate-card-in flex flex-col justify-between gap-3" style="animation-delay: ${delay}ms;" data-id="${escapeHtml(item.id)}">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border" style="background-color: var(--accent-soft); color: var(--accent-text); border-color: var(--border-col);">
+                      <span>${escapeHtml(tabObj ? tabObj.icon : '📝')}</span>
+                      <span>${escapeHtml(getTabLabel(tabObj))}</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${pMeta.badgeClass}">
+                      <span class="w-1.5 h-1.5 rounded-full ${pMeta.dot}"></span>
+                      <span>${pMeta.label}</span>
+                    </span>
+                  </div>
+                  <button type="button" data-action="pin" data-id="${escapeHtml(item.id)}" class="p-1.5 rounded-xl ${item.pinned ? 'text-indigo-500 bg-indigo-500/15' : 'theme-subtext hover:opacity-80'} smooth-transition" title="${dict.pinTitle}">
+                    <i data-lucide="pin" class="w-4 h-4"></i>
+                  </button>
+                </div>
+
+                ${item.imageDataUrl ? `
+                  <div class="rounded-2xl overflow-hidden border" style="border-color: var(--border-col);">
+                    <img src="${item.imageDataUrl}" alt="${escapeHtml(item.title)}" class="w-full h-40 object-cover" />
+                  </div>
+                ` : ''}
+
+                <div class="flex items-start gap-2.5">
+                  ${item.sticker ? `
+                    <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-xl shrink-0 shadow-sm" style="background-color: var(--accent-soft);">
+                      ${escapeHtml(item.sticker)}
+                    </div>
+                  ` : ''}
+                  <div class="min-w-0 flex-1">
+                    <h3 class="text-[15px] font-bold leading-snug">${escapeHtml(item.title)}</h3>
+                    ${item.content ? `<p class="text-xs theme-subtext mt-1.5 leading-relaxed whitespace-pre-line line-clamp-4">${escapeHtml(item.content)}</p>` : ''}
+                  </div>
+                </div>
+
+                ${isGoal ? `
+                  <div class="theme-muted rounded-2xl p-3 border space-y-2">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="font-medium theme-subtext">${dict.progressLabel}</span>
+                      <span class="font-bold ${progress === 100 ? 'text-emerald-500' : ''}">${progress}% ${progress === 100 ? '🎉' : ''}</span>
+                    </div>
+                    <input type="range" min="0" max="100" step="5" value="${progress}" data-action="progress" data-id="${escapeHtml(item.id)}" class="w-full goal-slider" />
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="pt-2 border-t flex items-center justify-between text-xs theme-subtext" style="border-color: var(--border-col);">
+                <span>${formatTime(item.createdAt)}</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl hover:opacity-80 font-medium smooth-transition">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    <span>${dict.editBtn}</span>
+                  </button>
+                  <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="p-1.5 rounded-xl hover:text-rose-500 smooth-transition" title="${dict.deleteTitle}">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      }
+
+      function setActiveTab(tab) {
+        state.activeTab = tab;
+        renderTabs();
+        renderCards();
+      }
+
+      function setPriorityFilter(prio) {
+        state.priorityFilter = prio;
+        document.querySelectorAll('.prio-btn').forEach(btn => {
+          const active = btn.dataset.priority === prio;
+          if (active) {
+            btn.style.backgroundColor = 'var(--accent)';
+            btn.style.color = '#FFFFFF';
+            btn.style.borderColor = 'transparent';
+          } else {
+            btn.style.backgroundColor = 'var(--surface)';
+            btn.style.color = 'var(--text-sub)';
+            btn.style.borderColor = 'var(--border-col)';
+            btn.style.borderWidth = '1px';
+          }
+        });
+        renderCards();
+      }
+
+      function updateFormPriorityUI(prio) {
+        state.formPriority = prio;
+        document.querySelectorAll('.form-prio-btn').forEach(btn => {
+          const active = btn.dataset.formPrio === prio;
+          btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-col)';
+          btn.style.backgroundColor = active ? 'var(--accent-soft)' : 'var(--surface)';
+          btn.style.color = active ? 'var(--accent-text)' : 'var(--text-sub)';
+        });
+      }
+
+      function updateImagePreviewUI(dataUrl) {
+        state.formImageDataUrl = dataUrl;
+        const placeholder = document.getElementById('image-placeholder');
+        const previewWrap = document.getElementById('image-preview-wrap');
+        const previewImg = document.getElementById('image-preview');
+        if (dataUrl) {
+          previewImg.src = dataUrl;
+          placeholder.classList.add('hidden');
+          previewWrap.classList.remove('hidden');
+        } else {
+          previewImg.src = '';
+          placeholder.classList.remove('hidden');
+          previewWrap.classList.add('hidden');
+        }
+      }
+
+      function openEditorModal(itemToEdit) {
+        const modal = document.getElementById('editor-modal');
+        const dict = t();
+        document.getElementById('item-form').reset();
+        if (itemToEdit) {
+          document.getElementById('modal-title').textContent = dict.modalEdit;
+          document.getElementById('field-id').value = itemToEdit.id;
+          document.getElementById('field-title').value = itemToEdit.title;
+          document.getElementById('field-content').value = itemToEdit.content || '';
+          document.getElementById('field-progress').value = itemToEdit.progress || 0;
+          document.getElementById('field-progress-label').textContent = (itemToEdit.progress || 0) + '%';
+          state.formSticker = itemToEdit.sticker || '';
+          state.formType = getTabById(itemToEdit.type).id;
+          updateFormPriorityUI(itemToEdit.priority);
+          updateImagePreviewUI(itemToEdit.imageDataUrl || null);
+        } else {
+          document.getElementById('modal-title').textContent = dict.modalCreate;
+          document.getElementById('field-id').value = '';
+          const defaultType = state.activeTab === 'all' ? state.tabs[0].id : getTabById(state.activeTab).id;
+          document.getElementById('field-progress').value = 0;
+          document.getElementById('field-progress-label').textContent = '0%';
+          state.formSticker = '✨';
+          state.formType = defaultType;
+          updateFormPriorityUI('medium');
+          updateImagePreviewUI(null);
+        }
+        renderFormTypeSelector();
+        renderStickerPicker();
+        modal.classList.remove('hidden');
+        setTimeout(() => document.getElementById('field-title').focus(), 100);
+      }
+
+      function closeEditorModal() {
+        document.getElementById('editor-modal').classList.add('hidden');
+      }
+
+      function bindEvents() {
+        document.getElementById('btn-lang-toggle').addEventListener('click', () => {
+          const nextLang = state.lang === 'th' ? 'en' : 'th';
+          applyLanguage(nextLang);
+          showToast(t().toastLang);
+        });
+
+        // Cute Interactive Stat Cards
+        document.getElementById('card-stat-total').addEventListener('click', () => setActiveTab('all'));
+        document.getElementById('card-stat-goals').addEventListener('click', () => {
+          const goalTab = state.tabs.find(tb => tb.isGoal);
+          setActiveTab(goalTab ? goalTab.id : 'all');
+        });
+        document.getElementById('card-stat-tabs').addEventListener('click', () => {
+          renderManageTabsList();
+          document.getElementById('tabs-modal').classList.remove('hidden');
+        });
+
+        // Tabs container (click + click-and-hold drag to reorder)
+        (function setupTabReorder() {
+          const container = document.getElementById('tabs-container');
+          let holdTimer = null;
+          let draggingId = null;
+          let suppressClick = false;
+          let startX = 0;
+
+          container.addEventListener('click', (e) => {
+            if (suppressClick) {
+              suppressClick = false;
+              return;
+            }
+            const btn = e.target.closest('button[data-tab]');
+            if (!btn) return;
+            setActiveTab(btn.dataset.tab);
+          });
+
+          container.addEventListener('pointerdown', (e) => {
+            const btn = e.target.closest('button[data-draggable="true"]');
+            if (!btn) return;
+            const tabId = btn.dataset.tab;
+            startX = e.clientX;
+            clearTimeout(holdTimer);
+            holdTimer = setTimeout(() => {
+              draggingId = tabId;
+              suppressClick = true;
+              btn.classList.add('tab-dragging');
+              btn.style.touchAction = 'none';
+              try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+            }, 220);
+          });
+
+          container.addEventListener('pointermove', (e) => {
+            if (!draggingId) {
+              if (holdTimer && Math.abs(e.clientX - startX) > 10) {
+                clearTimeout(holdTimer);
+                holdTimer = null;
+              }
+              return;
+            }
+            e.preventDefault();
+            const btns = Array.from(container.querySelectorAll('button[data-draggable="true"]'));
+            const dragIdx = state.tabs.findIndex(x => x.id === draggingId);
+            if (dragIdx === -1) return;
+
+            for (let i = 0; i < btns.length; i++) {
+              const targetId = btns[i].dataset.tab;
+              if (targetId === draggingId) continue;
+              const rect = btns[i].getBoundingClientRect();
+              const midX = rect.left + rect.width / 2;
+              const targetIdx = state.tabs.findIndex(x => x.id === targetId);
+              if (targetIdx === -1) continue;
+
+              if ((dragIdx < targetIdx && e.clientX > midX) || (dragIdx > targetIdx && e.clientX < midX)) {
+                const moved = state.tabs.splice(dragIdx, 1)[0];
+                state.tabs.splice(targetIdx, 0, moved);
+                renderTabs();
+                const newBtn = container.querySelector(`button[data-tab="${draggingId}"]`);
+                if (newBtn) {
+                  newBtn.classList.add('tab-dragging');
+                  newBtn.style.touchAction = 'none';
+                  try { newBtn.setPointerCapture(e.pointerId); } catch (err) {}
+                }
+                break;
+              }
+            }
+          });
+
+          function finishDrag() {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+            if (!draggingId) return;
+            draggingId = null;
+            container.querySelectorAll('.tab-dragging').forEach(el => {
+              el.classList.remove('tab-dragging');
+              el.style.touchAction = '';
+            });
+            saveTabs();
+            renderManageTabsList();
+            showToast(t().toastTabReordered);
+            setTimeout(() => { suppressClick = false; }, 60);
+          }
+
+          container.addEventListener('pointerup', finishDrag);
+          container.addEventListener('pointercancel', finishDrag);
+        })();
+
+        // Manage Tabs Modal
+        document.getElementById('btn-manage-tabs').addEventListener('click', () => {
+          renderManageTabsList();
+          document.getElementById('tabs-modal').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-tabs-modal').addEventListener('click', () => {
+          document.getElementById('tabs-modal').classList.add('hidden');
+        });
+
+        document.getElementById('add-tab-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (state.tabs.length >= MAX_TABS) {
+            document.getElementById('tabs-full-banner').classList.remove('hidden');
+            showToast(t().toastTabFull);
+            return;
+          }
+          const nameInput = document.getElementById('new-tab-name');
+          const name = nameInput.value.trim();
+          if (!name) return;
+          const icon = document.getElementById('new-tab-icon').value;
+          const isGoal = document.getElementById('new-tab-is-goal').checked;
+
+          const newTab = {
+            id: 'tab-' + Date.now(),
+            icon,
+            customName: name,
+            isGoal
+          };
+          state.tabs.push(newTab);
+          nameInput.value = '';
+          document.getElementById('new-tab-is-goal').checked = false;
+          saveTabs();
+          renderTabs();
+          renderStats();
+          renderManageTabsList();
+          showToast(t().toastTabAdded);
+        });
+
+        document.getElementById('manage-tabs-list').addEventListener('click', (e) => {
+          const saveBtn = e.target.closest('button[data-save-tab]');
+          if (saveBtn) {
+            const id = saveBtn.dataset.saveTab;
+            const input = document.querySelector(`input[data-rename-input="${id}"]`);
+            const newName = input ? input.value.trim() : '';
+            if (!newName) return;
+            const tb = state.tabs.find(x => x.id === id);
+            if (tb) {
+              tb.customName = newName;
+              saveTabs();
+              renderTabs();
+              renderCards();
+              showToast(t().toastTabUpdated);
+            }
+            return;
+          }
+          const delBtn = e.target.closest('button[data-del-tab]');
+          if (delBtn) {
+            if (state.tabs.length <= 1) {
+              showToast(t().tabMinOne);
+              return;
+            }
+            const id = delBtn.dataset.delTab;
+            state.tabs = state.tabs.filter(x => x.id !== id);
+            if (state.activeTab === id) state.activeTab = 'all';
+            saveTabs();
+            renderTabs();
+            renderStats();
+            renderManageTabsList();
+            renderCards();
+            showToast(t().toastTabDeleted);
+          }
+        });
+
+        // Email Sync Modal
+        document.getElementById('btn-email-sync').addEventListener('click', () => {
+          updateSyncUI();
+          document.getElementById('sync-modal').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-sync').addEventListener('click', () => {
+          document.getElementById('sync-modal').classList.add('hidden');
+        });
+        document.getElementById('sync-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const email = document.getElementById('sync-email-input').value.trim().toLowerCase();
+          const cloud = document.getElementById('sync-cloud-input').value.trim().replace(/\/$/, '');
+          if (!email) return;
+          state.syncedEmail = email;
+          state.cloudUrl = cloud;
+          try {
+            localStorage.setItem(EMAIL_KEY, email);
+            localStorage.setItem(CLOUD_KEY, cloud);
+            const cloudData = await pullFromCloud();
+            const existingVault = localStorage.getItem(VAULT_PREFIX + email);
+            const source = cloudData || (existingVault ? JSON.parse(existingVault) : null);
+            if (source && Array.isArray(source.items)) {
+              state.items = source.items;
+              if (Array.isArray(source.tabs) && source.tabs.length > 0) state.tabs = source.tabs.slice(0, MAX_TABS);
+              if (source.theme) applyTheme(source.theme);
+              if (source.lang) applyLanguage(source.lang);
+              state.lastSyncedAt = source.updatedAt || Date.now();
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+              localStorage.setItem(TABS_KEY, JSON.stringify(state.tabs));
+              if (!cloudData && cloud) pushToCloud(source);
+            } else {
+              persistWorkspaceToEmailVault();
+            }
+          } catch (err) {}
+          updateSyncUI();
+          renderTabs();
+          renderCards();
+          showToast(t().toastSynced);
+        });
+
+        // Export / Import JSON Backup
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+          const data = {
+            app: 'IdeaFlow',
+            exportedAt: new Date().toISOString(),
+            email: state.syncedEmail || null,
+            tabs: state.tabs,
+            items: state.items,
+            theme: state.theme,
+            lang: state.lang
+          };
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'ideaflow-backup.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast(t().toastExported);
+        });
+
+        const importInput = document.getElementById('import-json-file');
+        document.getElementById('btn-import-json').addEventListener('click', () => importInput.click());
+        importInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (!parsed || !Array.isArray(parsed.items)) throw new Error('Invalid');
+              state.items = parsed.items;
+              if (Array.isArray(parsed.tabs) && parsed.tabs.length > 0) {
+                state.tabs = parsed.tabs.slice(0, MAX_TABS);
+              }
+              if (parsed.theme) applyTheme(parsed.theme);
+              if (parsed.lang) applyLanguage(parsed.lang);
+              saveItems();
+              saveTabs();
+              renderTabs();
+              renderCards();
+              showToast(t().toastImported);
+            } catch (err) {
+              showToast(t().toastImportErr);
+            }
+          };
+          reader.readAsText(file);
+          importInput.value = '';
+        });
+
+        // Priority Filters
+        document.querySelectorAll('.prio-btn').forEach(btn => {
+          btn.addEventListener('click', () => setPriorityFilter(btn.dataset.priority));
+        });
+
+        // Theme Modal
+        document.getElementById('btn-theme-open').addEventListener('click', () => {
+          document.getElementById('theme-modal').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-theme').addEventListener('click', () => {
+          document.getElementById('theme-modal').classList.add('hidden');
+        });
+        document.querySelectorAll('.theme-choice-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const themeKey = btn.dataset.selectTheme;
+            applyTheme(themeKey);
+            document.getElementById('theme-modal').classList.add('hidden');
+            const label = THEME_META[themeKey][state.lang] || THEME_META[themeKey].th;
+            showToast(t().toastTheme + label + ' ' + THEME_META[themeKey].emoji);
+          });
+        });
+
+        // Mobile Bottom Nav
+        document.getElementById('mob-btn-all').addEventListener('click', () => setActiveTab('all'));
+        document.getElementById('mob-btn-tabs').addEventListener('click', () => {
+          renderManageTabsList();
+          document.getElementById('tabs-modal').classList.remove('hidden');
+        });
+        document.getElementById('mob-btn-sync').addEventListener('click', () => {
+          updateSyncUI();
+          document.getElementById('sync-modal').classList.remove('hidden');
+        });
+        document.getElementById('mob-btn-guide').addEventListener('click', () => {
+          document.getElementById('guide-modal').classList.remove('hidden');
+        });
+
+        // Form Type Selector (delegated)
+        document.getElementById('form-type-container').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-form-type]');
+          if (!btn) return;
+          state.formType = btn.dataset.formType;
+          renderFormTypeSelector();
+        });
+
+        document.getElementById('sticker-picker').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-sticker]');
+          if (!btn) return;
+          state.formSticker = btn.dataset.sticker;
+          renderStickerPicker();
+        });
+
+        const searchInput = document.getElementById('search-input');
+        const clearBtn = document.getElementById('btn-clear-search');
+        searchInput.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          clearBtn.classList.toggle('hidden', !state.searchQuery);
+          renderCards();
+        });
+        clearBtn.addEventListener('click', () => {
+          state.searchQuery = '';
+          searchInput.value = '';
+          clearBtn.classList.add('hidden');
+          renderCards();
+        });
+
+        document.getElementById('btn-new-desktop').addEventListener('click', () => openEditorModal(null));
+        document.getElementById('btn-new-mobile').addEventListener('click', () => openEditorModal(null));
+        document.getElementById('btn-empty-create').addEventListener('click', () => openEditorModal(null));
+
+        document.getElementById('btn-close-modal').addEventListener('click', closeEditorModal);
+        document.getElementById('btn-cancel-modal').addEventListener('click', closeEditorModal);
+
+        document.querySelectorAll('.form-prio-btn').forEach(btn => {
+          btn.addEventListener('click', () => updateFormPriorityUI(btn.dataset.formPrio));
+        });
+
+        document.getElementById('field-progress').addEventListener('input', (e) => {
+          document.getElementById('field-progress-label').textContent = e.target.value + '%';
+        });
+
+        const fileInput = document.getElementById('field-image');
+        document.getElementById('image-upload-box').addEventListener('click', (e) => {
+          if (e.target.closest('#btn-remove-image')) return;
+          fileInput.click();
+        });
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => updateImagePreviewUI(ev.target.result);
+          reader.readAsDataURL(file);
+        });
+        document.getElementById('btn-remove-image').addEventListener('click', (e) => {
+          e.stopPropagation();
+          fileInput.value = '';
+          updateImagePreviewUI(null);
+        });
+
+        document.getElementById('item-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const id = document.getElementById('field-id').value;
+          const title = document.getElementById('field-title').value.trim();
+          const content = document.getElementById('field-content').value.trim();
+          const tabObj = getTabById(state.formType);
+          const progress = (tabObj && tabObj.isGoal) ? Number(document.getElementById('field-progress').value) : 0;
+
+          if (!title) return;
+
+          if (id) {
+            const idx = state.items.findIndex(i => i.id === id);
+            if (idx !== -1) {
+              state.items[idx] = {
+                ...state.items[idx],
+                type: state.formType,
+                priority: state.formPriority,
+                sticker: state.formSticker,
+                title,
+                content,
+                progress,
+                imageDataUrl: state.formImageDataUrl
+              };
+              showToast(t().toastUpdated);
+            }
+          } else {
+            state.items.unshift({
+              id: 'item-' + Date.now(),
+              type: state.formType,
+              priority: state.formPriority,
+              sticker: state.formSticker,
+              title,
+              content,
+              progress,
+              imageDataUrl: state.formImageDataUrl,
+              pinned: false,
+              createdAt: Date.now()
+            });
+            showToast(t().toastAdded);
+          }
+
+          saveItems();
+          closeEditorModal();
+          renderCards();
+        });
+
+        const grid = document.getElementById('cards-grid');
+        grid.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const action = btn.dataset.action;
+          const id = btn.dataset.id;
+          const item = state.items.find(i => i.id === id);
+          if (!item) return;
+
+          if (action === 'pin') {
+            item.pinned = !item.pinned;
+            saveItems();
+            renderCards();
+            showToast(item.pinned ? t().toastPinned : t().toastUnpinned);
+          } else if (action === 'edit') {
+            openEditorModal(item);
+          } else if (action === 'delete') {
+            state.pendingDeleteId = id;
+            document.getElementById('delete-modal').classList.remove('hidden');
+          }
+        });
+
+        grid.addEventListener('change', (e) => {
+          const slider = e.target.closest('input[data-action="progress"]');
+          if (!slider) return;
+          const id = slider.dataset.id;
+          const item = state.items.find(i => i.id === id);
+          if (!item) return;
+          const val = Number(slider.value);
+          item.progress = val;
+          saveItems();
+          renderCards();
+          if (val === 100 && window.confetti) {
+            window.confetti({ particleCount: 70, spread: 65, origin: { y: 0.7 } });
+            showToast(t().toastGoalDone);
+          }
+        });
+
+        document.getElementById('btn-cancel-delete').addEventListener('click', () => {
+          state.pendingDeleteId = null;
+          document.getElementById('delete-modal').classList.add('hidden');
+        });
+        document.getElementById('btn-confirm-delete').addEventListener('click', () => {
+          if (state.pendingDeleteId) {
+            state.items = state.items.filter(i => i.id !== state.pendingDeleteId);
+            saveItems();
+            renderCards();
+            showToast(t().toastDeleted);
+          }
+          state.pendingDeleteId = null;
+          document.getElementById('delete-modal').classList.add('hidden');
+        });
+
+        document.getElementById('btn-ios-guide').addEventListener('click', () => {
+          document.getElementById('guide-modal').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-guide').addEventListener('click', () => {
+          document.getElementById('guide-modal').classList.add('hidden');
+        });
+        document.getElementById('btn-ok-guide').addEventListener('click', () => {
+          document.getElementById('guide-modal').classList.add('hidden');
+        });
+      }
+
+      loadState();
+      applyTheme(state.theme);
+      bindEvents();
+      applyLanguage(state.lang);
+      setActiveTab('all');
+      setPriorityFilter('all');
+      startSubtitleRotation();
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    })();
+  </script>
+</body>
+</html>
