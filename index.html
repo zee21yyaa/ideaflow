@@ -205,6 +205,15 @@
     .card-draggable:active {
       cursor: grabbing;
     }
+    .card-drag-handle {
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .card-drag-handle:active {
+      cursor: grabbing;
+    }
     .card-placeholder {
       opacity: 0.24 !important;
       border: 2px dashed var(--accent) !important;
@@ -576,7 +585,7 @@
       <span id="app-version-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold theme-muted border theme-subtext">
         <span>✨ IdeaFlow</span>
         <span class="opacity-50">•</span>
-        <span>Version 2.2</span>
+        <span>Version 2.3</span>
       </span>
     </footer>
   </main>
@@ -1160,7 +1169,7 @@
       const CLOUD_KEY = 'ideaflow_cloud_v1';
       const VAULT_PREFIX = 'ideaflow_vault_';
       const MAX_TABS = 10;
-      const APP_VERSION = '2.2';
+      const APP_VERSION = '2.3';
       const MAX_DEVICES = 6;
       const DEVICE_ID_KEY = 'ideaflow_device_id_v1';
       const MEDIA_PRESET_KEY = 'ideaflow_media_preset_v1';
@@ -2778,6 +2787,9 @@
               <div class="space-y-3">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 flex-wrap">
+                    <span data-drag-handle="true" class="card-drag-handle inline-flex items-center justify-center w-6 h-6 rounded-lg opacity-55 hover:opacity-100 hover:bg-indigo-500/15 smooth-transition" title="ลากเพื่อย้ายตำแหน่ง (Drag to move)">
+                      <i data-lucide="grip-vertical" class="w-3.5 h-3.5"></i>
+                    </span>
                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border" style="background-color: var(--accent-soft); color: var(--accent-text); border-color: var(--border-col);">
                       <span>${escapeHtml(tabObj ? tabObj.icon : '📝')}</span>
                       <span>${escapeHtml(getTabLabel(tabObj))}</span>
@@ -3745,14 +3757,17 @@
           renderCards();
         });
 
-        // Ultra-Smooth 2D Click-and-Hold Floating Card Reorder (Up/Down/Left/Right + FLIP)
+        // Ultra-Smooth 2D Floating Card Reorder v2.3 (Drag Handle + Mouse Drag + Touch Hold + FLIP + Auto-Scroll)
         (function setupCardDragReorder() {
           let holdTimer = null;
+          let pendingCard = null;
+          let pendingEvent = null;
           let activeCard = null;
           let draggingId = null;
           let ghost = null;
           let rafId = null;
           let startX = 0, startY = 0;
+          let lastPointerX = 0, lastPointerY = 0;
           let grabOffX = 0, grabOffY = 0;
           let targetX = 0, targetY = 0;
           let currX = 0, currY = 0;
@@ -3761,14 +3776,36 @@
           let suppressClick = false;
           let lastSwapTime = 0;
 
+          // Prevent native browser image/text ghost dragging inside cards
+          grid.addEventListener('dragstart', (e) => e.preventDefault());
+
+          function syncAllItemOrders() {
+            const visibleIds = Array.from(grid.querySelectorAll('article[data-id]')).map(el => el.dataset.id);
+            const visibleSet = new Set(visibleIds);
+            const hiddenItems = state.items.filter(it => !visibleSet.has(it.id));
+            const reorderedVisible = visibleIds.map(id => state.items.find(it => it.id === id)).filter(Boolean);
+            const merged = [...reorderedVisible, ...hiddenItems];
+            merged.forEach((it, idx) => { it.order = idx; });
+          }
+
           function animateGhost(now) {
             if (!ghost) return;
+            // Smooth edge auto-scroll when dragging near top or bottom of viewport
+            const edge = 85;
+            if (lastPointerY < edge) {
+              const spd = Math.max(4, Math.round((edge - lastPointerY) * 0.22));
+              window.scrollBy(0, -spd);
+            } else if (lastPointerY > window.innerHeight - edge) {
+              const spd = Math.max(4, Math.round((lastPointerY - (window.innerHeight - edge)) * 0.22));
+              window.scrollBy(0, spd);
+            }
+
             const prevX = currX;
-            currX += (targetX - currX) * 0.28;
-            currY += (targetY - currY) * 0.28;
-            velX = velX * 0.72 + (currX - prevX) * 0.28;
+            currX += (targetX - currX) * 0.30;
+            currY += (targetY - currY) * 0.30;
+            velX = velX * 0.70 + (currX - prevX) * 0.30;
             const tilt = Math.max(-5.5, Math.min(5.5, velX * 0.42));
-            const floatBob = Math.sin(now * 0.006) * 2.5;
+            const floatBob = Math.sin(now * 0.0065) * 2.5;
             ghost.style.transform = `translate3d(${currX}px, ${currY + floatBob}px, 0) scale(1.045) rotate(${tilt.toFixed(2)}deg)`;
             rafId = requestAnimationFrame(animateGhost);
           }
@@ -3780,7 +3817,11 @@
             if (dragIdx === -1 || targetIdx === -1 || dragIdx === targetIdx) return;
 
             const before = new Map();
-            articles.forEach(el => before.set(el, el.getBoundingClientRect()));
+            articles.forEach(el => {
+              el.classList.remove('animate-card-in');
+              el.style.animation = 'none';
+              before.set(el, el.getBoundingClientRect());
+            });
 
             if (dragIdx < targetIdx) {
               grid.insertBefore(dragEl, targetEl.nextSibling);
@@ -3788,11 +3829,10 @@
               grid.insertBefore(dragEl, targetEl);
             }
 
+            syncAllItemOrders();
+
             const newArticles = Array.from(grid.querySelectorAll('article[data-id]'));
-            newArticles.forEach((el, idx) => {
-              const id = el.dataset.id;
-              const it = state.items.find(x => x.id === id);
-              if (it) it.order = idx;
+            newArticles.forEach(el => {
               if (el === dragEl) return;
               const prevRect = before.get(el);
               if (!prevRect) return;
@@ -3803,42 +3843,48 @@
                 el.style.transition = 'none';
                 el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
                 el.getBoundingClientRect();
-                el.style.transition = 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1)';
+                el.style.transition = 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)';
                 el.style.transform = 'translate3d(0, 0, 0)';
                 setTimeout(() => {
                   if (el) {
                     el.style.transition = '';
                     el.style.transform = '';
                   }
-                }, 310);
+                }, 290);
               }
             });
             didReorder = true;
           }
 
-          function startDrag(cardEl, pointerEvent) {
+          function startDrag(cardEl, clientX, clientY) {
+            if (draggingId) return;
+            clearTimeout(holdTimer);
+            holdTimer = null;
+            pendingCard = null;
+            pendingEvent = null;
+
             const rect = cardEl.getBoundingClientRect();
             activeCard = cardEl;
             draggingId = cardEl.dataset.id;
             didReorder = false;
             suppressClick = true;
 
-            Array.from(grid.querySelectorAll('article[data-id]')).forEach((el, idx) => {
-              const it = state.items.find(x => x.id === el.dataset.id);
-              if (it && typeof it.order !== 'number') it.order = idx;
-            });
+            syncAllItemOrders();
 
-            grabOffX = pointerEvent.clientX - rect.left;
-            grabOffY = pointerEvent.clientY - rect.top;
+            grabOffX = Math.max(12, Math.min(rect.width - 12, clientX - rect.left));
+            grabOffY = Math.max(12, Math.min(rect.height - 12, clientY - rect.top));
             currX = rect.left;
             currY = rect.top;
-            targetX = rect.left;
-            targetY = rect.top;
+            targetX = clientX - grabOffX;
+            targetY = clientY - grabOffY;
+            lastPointerX = clientX;
+            lastPointerY = clientY;
             velX = 0;
 
             ghost = cardEl.cloneNode(true);
             ghost.classList.add('card-floating-ghost');
             ghost.classList.remove('animate-card-in');
+            ghost.style.animation = 'none';
             ghost.style.left = '0px';
             ghost.style.top = '0px';
             ghost.style.width = rect.width + 'px';
@@ -3846,6 +3892,7 @@
             ghost.style.transform = `translate3d(${currX}px, ${currY}px, 0) scale(1.045)`;
             document.body.appendChild(ghost);
 
+            cardEl.classList.remove('animate-card-in');
             cardEl.classList.add('card-placeholder');
             document.body.style.touchAction = 'none';
             document.body.style.userSelect = 'none';
@@ -3856,6 +3903,8 @@
           function finishDrag() {
             clearTimeout(holdTimer);
             holdTimer = null;
+            pendingCard = null;
+            pendingEvent = null;
             if (!draggingId || !activeCard) return;
 
             if (rafId) {
@@ -3874,7 +3923,7 @@
 
             if (ghostToRemove) {
               const finalRect = cardToRestore.getBoundingClientRect();
-              ghostToRemove.style.transition = 'transform 230ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 230ms ease';
+              ghostToRemove.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease';
               ghostToRemove.style.transform = `translate3d(${finalRect.left}px, ${finalRect.top}px, 0) scale(1) rotate(0deg)`;
               setTimeout(() => {
                 ghostToRemove.remove();
@@ -3883,7 +3932,7 @@
                   saveItems();
                   showToast(t().toastCardReordered);
                 }
-              }, 235);
+              }, 225);
             } else {
               cardToRestore.classList.remove('card-placeholder');
             }
@@ -3899,40 +3948,71 @@
 
           grid.addEventListener('pointerdown', (e) => {
             if (e.button !== 0 && e.pointerType === 'mouse') return;
-            if (e.target.closest('button, input, a, textarea, select, [data-action="toggle-check"], [data-action="filter-tag"]')) return;
+            const isHandle = Boolean(e.target.closest('[data-drag-handle="true"]'));
+            if (!isHandle && e.target.closest('button, input, a, textarea, select, [data-action="toggle-check"], [data-action="filter-tag"]')) return;
             const cardEl = e.target.closest('article[data-id]');
             if (!cardEl) return;
 
             startX = e.clientX;
             startY = e.clientY;
+            lastPointerX = e.clientX;
+            lastPointerY = e.clientY;
+
+            // Drag handle starts immediately (0ms) on both mouse & touch!
+            if (isHandle) {
+              e.preventDefault();
+              startDrag(cardEl, e.clientX, e.clientY);
+              return;
+            }
+
+            pendingCard = cardEl;
+            pendingEvent = { pointerType: e.pointerType, clientX: e.clientX, clientY: e.clientY };
             clearTimeout(holdTimer);
+            const delay = e.pointerType === 'mouse' ? 130 : 160;
             holdTimer = setTimeout(() => {
-              startDrag(cardEl, e);
-            }, 180);
+              if (pendingCard) startDrag(pendingCard, lastPointerX, lastPointerY);
+            }, delay);
           });
 
+          window.addEventListener('touchmove', (e) => {
+            if (draggingId) e.preventDefault();
+          }, { passive: false });
+
           window.addEventListener('pointermove', (e) => {
+            lastPointerX = e.clientX;
+            lastPointerY = e.clientY;
+
             if (!draggingId) {
-              if (holdTimer && (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10)) {
-                clearTimeout(holdTimer);
-                holdTimer = null;
+              if (pendingCard && pendingEvent) {
+                const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+                if (pendingEvent.pointerType === 'mouse' && dist > 6) {
+                  // On desktop mouse, moving >6px while holding starts drag immediately!
+                  startDrag(pendingCard, e.clientX, e.clientY);
+                } else if (pendingEvent.pointerType !== 'mouse' && dist > 12) {
+                  // On touch, allow normal vertical page scrolling if moved before hold completes
+                  clearTimeout(holdTimer);
+                  holdTimer = null;
+                  pendingCard = null;
+                  pendingEvent = null;
+                }
               }
               return;
             }
+
             e.preventDefault();
             targetX = e.clientX - grabOffX;
             targetY = e.clientY - grabOffY;
 
             const now = Date.now();
-            if (now - lastSwapTime < 90) return;
+            if (now - lastSwapTime < 75) return;
 
             const siblings = Array.from(grid.querySelectorAll('article[data-id]'));
             for (let i = 0; i < siblings.length; i++) {
               const sib = siblings[i];
               if (sib === activeCard) continue;
               const r = sib.getBoundingClientRect();
-              const padX = r.width * 0.12;
-              const padY = r.height * 0.12;
+              const padX = r.width * 0.08;
+              const padY = r.height * 0.08;
               if (e.clientX >= r.left + padX && e.clientX <= r.right - padX && e.clientY >= r.top + padY && e.clientY <= r.bottom - padY) {
                 lastSwapTime = now;
                 flipSwapCards(activeCard, sib);
