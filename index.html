@@ -6,10 +6,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#F8FAFC" />
-  <meta name="apple-mobile-web-app-title" content="IdeaFlow" />
-  <link rel="apple-touch-icon" href="./icon-512.png" />
-  <link rel="icon" type="image/png" href="./icon-512.png" />
-  <link rel="manifest" href="./manifest.webmanifest" />
   <title>IdeaFlow — Notes, Goals &amp; Ideas</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -185,6 +181,46 @@
       -webkit-user-select: none;
       cursor: grab;
     }
+    .tab-rename-inline {
+      width: 120px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 2px solid var(--accent);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+    .card-tint-pink { border-left: 5px solid #F472B6 !important; }
+    .card-tint-sky { border-left: 5px solid #38BDF8 !important; }
+    .card-tint-mint { border-left: 5px solid #34D399 !important; }
+    .card-tint-butter { border-left: 5px solid #FBBF24 !important; }
+    .card-tint-lavender { border-left: 5px solid #A78BFA !important; }
+    .checklist-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 3px 0;
+      cursor: pointer;
+    }
+    .checklist-box {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      border-radius: 5px;
+      border: 2px solid var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 10px;
+      transition: all 0.2s ease;
+    }
+    .checklist-box.checked {
+      background-color: var(--accent);
+      color: #FFFFFF;
+    }
 
     @keyframes gradientShift {
       0% { background-position: 0% 50%; }
@@ -292,6 +328,10 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-pomodoro-open" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold theme-surface border hover:scale-105 active:scale-95 smooth-transition" title="Pomodoro Focus Timer">
+          <span>🍅</span>
+          <span id="lbl-pomo-pill">25:00</span>
+        </button>
         <button id="btn-email-sync" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold theme-surface border hover:scale-105 active:scale-95 smooth-transition" title="Email Sync">
           <i data-lucide="mail" class="w-3.5 h-3.5 text-emerald-500"></i>
           <span id="lbl-sync-btn" class="hidden md:inline max-w-[110px] truncate">ซิงค์อีเมล</span>
@@ -390,20 +430,36 @@
         </button>
       </div>
 
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <span id="lbl-prio-prefix" class="text-xs font-medium theme-subtext mr-1 shrink-0">ความสำคัญ:</span>
+          <button type="button" data-priority="all" class="prio-btn px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap smooth-transition">
+            ทุกระดับ
+          </button>
+          <button type="button" data-priority="high" class="prio-btn px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap smooth-transition">
+            🔴 สำคัญมาก
+          </button>
+          <button type="button" data-priority="medium" class="prio-btn px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap smooth-transition">
+            🟡 ปานกลาง
+          </button>
+          <button type="button" data-priority="low" class="prio-btn px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap smooth-transition">
+            🟢 ทั่วไป
+          </button>
+        </div>
+        <div class="inline-flex items-center gap-1 p-1 rounded-xl theme-surface border shrink-0">
+          <button id="btn-view-grid" type="button" class="p-1.5 rounded-lg smooth-transition" title="Grid View">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-view-list" type="button" class="p-1.5 rounded-lg smooth-transition" title="List View">
+            <i data-lucide="list" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Hashtag Filter Bar -->
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-        <span id="lbl-prio-prefix" class="text-xs font-medium theme-subtext mr-1 shrink-0">ความสำคัญ:</span>
-        <button type="button" data-priority="all" class="prio-btn px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap smooth-transition">
-          ทุกระดับ
-        </button>
-        <button type="button" data-priority="high" class="prio-btn px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap smooth-transition">
-          🔴 สำคัญมาก
-        </button>
-        <button type="button" data-priority="medium" class="prio-btn px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap smooth-transition">
-          🟡 ปานกลาง
-        </button>
-        <button type="button" data-priority="low" class="prio-btn px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap smooth-transition">
-          🟢 ทั่วไป
-        </button>
+        <span id="lbl-tag-prefix" class="text-xs font-medium theme-subtext mr-1 shrink-0"># แท็ก:</span>
+        <div id="hashtag-filter-bar" class="inline-flex items-center gap-1.5"></div>
       </div>
     </section>
 
@@ -421,6 +477,34 @@
         <i data-lucide="plus" class="w-4 h-4"></i>
         <span id="lbl-empty-btn">เพิ่มรายการแรก</span>
       </button>
+    </section>
+    <!-- Cute Pastel Pixel Art Dumbo Guppy Aquarium Widget -->
+    <section class="theme-surface rounded-3xl border-2 p-4 sm:p-5 space-y-3 overflow-hidden" style="border-color: rgba(244, 114, 182, 0.45);">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-2xl bg-pink-500/15 flex items-center justify-center text-lg">🐠</span>
+          <div>
+            <h2 id="lbl-tank-title" class="text-sm sm:text-base font-bold flex items-center gap-1.5">
+              <span>ตู้ปลาหางนกยูงหูช้าง</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-500 font-semibold">White &amp; Red</span>
+            </h2>
+            <p id="lbl-tank-sub" class="text-[11px] sm:text-xs theme-subtext">แตะในตู้ปลาหรือกดปุ่มเพื่อโปรยอาหารให้น้องปลา ✨</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="tank-fed-badge" class="text-xs font-semibold px-3 py-1.5 rounded-full theme-muted border">💖 อิ่มแล้ว 0 มื้อ</span>
+          <button id="btn-add-fish" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold theme-muted border hover:scale-105 active:scale-95 smooth-transition">
+            + เพิ่มปลา
+          </button>
+          <button id="btn-feed-fish" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 active:scale-95 shadow-sm smooth-transition">
+            🍤 ให้อาหาร
+          </button>
+        </div>
+      </div>
+
+      <div id="aquarium-wrap" class="relative w-full h-60 sm:h-72 rounded-2xl overflow-hidden border-4 cursor-pointer select-none" style="border-color: #FBCFE8; background: linear-gradient(180deg, #B8E8FF 0%, #89D4FA 65%, #73C4F4 100%);">
+        <canvas id="aquarium-canvas" class="w-full h-full block"></canvas>
+      </div>
     </section>
   </main>
 
@@ -672,10 +756,36 @@
           <input id="field-title" type="text" required placeholder="เช่น ไอเดียคอนเทนต์ใหม่ หรือ เป้าหมายออกกำลังกาย" class="w-full px-3.5 py-2.5 rounded-2xl border theme-muted text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 smooth-transition" />
         </div>
 
-        <!-- Content -->
+        <!-- Card Pastel Color Accent -->
         <div>
-          <label id="lbl-form-content" for="field-content" class="block text-xs font-semibold theme-subtext mb-1.5">รายละเอียด</label>
-          <textarea id="field-content" rows="3" placeholder="พิมพ์ข้อความ บันทึกรายละเอียด หรือสิ่งที่ต้องทำ..." class="w-full px-3.5 py-2.5 rounded-2xl border theme-muted text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 smooth-transition resize-none"></textarea>
+          <label id="lbl-form-color" class="block text-xs font-semibold theme-subtext mb-2">สีแถบการ์ดพาสเทล 🎨</label>
+          <div id="color-picker" class="flex items-center gap-2">
+            <button type="button" data-card-color="none" class="color-opt w-7 h-7 rounded-full border-2 flex items-center justify-center text-[10px] theme-muted smooth-transition" title="Default">✕</button>
+            <button type="button" data-card-color="pink" class="color-opt w-7 h-7 rounded-full border-2 bg-pink-400 smooth-transition" title="Pink"></button>
+            <button type="button" data-card-color="sky" class="color-opt w-7 h-7 rounded-full border-2 bg-sky-400 smooth-transition" title="Sky"></button>
+            <button type="button" data-card-color="mint" class="color-opt w-7 h-7 rounded-full border-2 bg-emerald-400 smooth-transition" title="Mint"></button>
+            <button type="button" data-card-color="butter" class="color-opt w-7 h-7 rounded-full border-2 bg-amber-400 smooth-transition" title="Butter"></button>
+            <button type="button" data-card-color="lavender" class="color-opt w-7 h-7 rounded-full border-2 bg-violet-400 smooth-transition" title="Lavender"></button>
+          </div>
+        </div>
+
+        <!-- Content + Quick Checklist Button -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label id="lbl-form-content" for="field-content" class="block text-xs font-semibold theme-subtext">รายละเอียด</label>
+            <button id="btn-insert-checklist" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold smooth-transition" style="background-color: var(--accent-soft); color: var(--accent-text);">
+              <span>☑️</span>
+              <span id="lbl-add-check">+ เพิ่มเช็กลิสต์</span>
+            </button>
+          </div>
+          <textarea id="field-content" rows="4" placeholder="พิมพ์ข้อความ หรือกด + เพิ่มเช็กลิสต์ (- [ ] รายการ)..." class="w-full px-3.5 py-2.5 rounded-2xl border theme-muted text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 smooth-transition resize-none"></textarea>
+        </div>
+
+        <!-- Hashtags (#) -->
+        <div>
+          <label id="lbl-form-tags" for="field-tags" class="block text-xs font-semibold theme-subtext mb-1.5">แฮชแท็ก (# เช่น #Netflix #Prime #iQIYI)</label>
+          <div id="quick-tags-picker" class="flex items-center gap-1.5 flex-wrap mb-2"></div>
+          <input id="field-tags" type="text" placeholder="พิมพ์เพิ่มได้ เช่น #Netflix #Prime #iQIYI #Disney+" class="w-full px-3.5 py-2 rounded-2xl border theme-muted text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30 smooth-transition" />
         </div>
 
         <!-- Goal Progress -->
@@ -770,6 +880,40 @@
     </div>
   </div>
 
+  <!-- Pomodoro Focus Timer Modal -->
+  <div id="pomodoro-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-fade-in">
+    <div class="theme-surface w-full max-w-sm rounded-3xl border shadow-2xl p-6 text-center space-y-5 animate-modal-in">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🍅</span>
+          <h3 id="lbl-pomo-title" class="text-base font-bold">โหมดโฟกัส (Pomodoro)</h3>
+        </div>
+        <button id="btn-close-pomo" type="button" class="p-2 rounded-xl theme-subtext hover:opacity-75">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="inline-flex p-1 rounded-2xl theme-muted border">
+        <button id="btn-pomo-focus" type="button" class="px-4 py-1.5 rounded-xl text-xs font-semibold smooth-transition text-white theme-accent-bg">โฟกัส 25 นาที</button>
+        <button id="btn-pomo-break" type="button" class="px-4 py-1.5 rounded-xl text-xs font-semibold smooth-transition theme-subtext">พักเบรก 5 นาที</button>
+      </div>
+
+      <div class="py-4">
+        <div id="pomo-display" class="text-6xl font-extrabold tracking-tight tabular-nums">25:00</div>
+        <p id="lbl-pomo-status" class="text-xs theme-subtext mt-2">พร้อมลุยงานสำคัญแล้วหรือยัง? ✨</p>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button id="btn-pomo-toggle" type="button" class="flex-[2] py-3 rounded-2xl text-sm font-semibold text-white theme-accent-bg active:scale-95 smooth-transition">
+          เริ่มจับเวลา ▶
+        </button>
+        <button id="btn-pomo-reset" type="button" class="flex-1 py-3 rounded-2xl text-sm font-semibold theme-muted border active:scale-95 smooth-transition">
+          รีเซ็ต
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 smooth-transition">
     <div class="bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
@@ -788,8 +932,10 @@
       const CLOUD_KEY = 'ideaflow_cloud_v1';
       const VAULT_PREFIX = 'ideaflow_vault_';
       const MAX_TABS = 10;
+      const MEDIA_PRESET_KEY = 'ideaflow_media_preset_v1';
+      const PRESET_TAGS = ['#Netflix', '#Prime', '#iQIYI', '#Disney+', '#Bilibili', '#Viu'];
 
-      const STICKERS = ['', '💖', '🎀', '🧸', '🌟', '🌈', '🍓', '🍡', '🌸', '🐱', '🦄', '✨', '🚀', '☕', '🎨', '🍀', '🎵', '🔥'];
+      const STICKERS = ['', '🎬', '📺', '🎌', '🍿', '💖', '🎀', '🧸', '🌟', '🌈', '🍓', '🍡', '🌸', '🐱', '🦄', '✨', '🚀', '☕', '🎨', '🍀', '🎵', '🔥'];
 
       const I18N = {
         th: {
@@ -817,6 +963,10 @@
           mobSync: 'ซิงค์เมล',
           mobGuide: 'iOS',
           prioPrefix: 'ความสำคัญ:',
+          tagPrefix: '# แท็ก:',
+          tagAll: '# ทั้งหมด',
+          formTags: 'แฮชแท็ก (# เช่น #Netflix #Prime #iQIYI)',
+          formTagsPh: 'พิมพ์เพิ่มได้ เช่น #Netflix #Prime #iQIYI #Disney+',
           prioAll: 'ทุกระดับ',
           prioHighChip: '🔴 สำคัญมาก',
           prioMedChip: '🟡 ปานกลาง',
@@ -899,6 +1049,26 @@
           toastTabUpdated: 'อัปเดตชื่อแท็บแล้ว ✨',
           toastTabDeleted: 'ลบแท็บเรียบร้อย',
           toastTabReordered: 'จัดเรียงลำดับแท็บเรียบร้อย ✨',
+          formColor: 'สีแถบการ์ดพาสเทล 🎨',
+          addCheck: '+ เพิ่มเช็กลิสต์',
+          pomoTitle: 'โหมดโฟกัส (Pomodoro)',
+          pomoFocus: 'โฟกัส 25 นาที',
+          pomoBreak: 'พักเบรก 5 นาที',
+          pomoReady: 'พร้อมลุยงานสำคัญแล้วหรือยัง? ✨',
+          pomoRunning: 'กำลังโฟกัส... สู้ๆ นะ! 💪',
+          pomoPaused: 'หยุดชั่วคราว ⏸',
+          pomoStart: 'เริ่มจับเวลา ▶',
+          pomoPause: 'หยุดชั่วคราว ⏸',
+          pomoReset: 'รีเซ็ต',
+          toastPomoDone: 'หมดเวลาโฟกัสแล้ว! พักดื่มน้ำสักนิดนะ 🎉',
+          dblClickHint: 'ดับเบิลคลิกเพื่อเปลี่ยนชื่อ หรือคลิกค้างเพื่อเลื่อนลำดับ',
+          tankTitle: 'ตู้ปลาหางนกยูงหูช้าง',
+          tankSub: 'แตะในตู้ปลาหรือกดปุ่มเพื่อโปรยอาหารให้น้องปลา ✨',
+          tankFeedBtn: '🍤 ให้อาหาร',
+          tankAddFish: '+ เพิ่มปลา',
+          tankFedBadge: '💖 อิ่มแล้ว {n} มื้อ',
+          toastFishAdded: 'เพิ่มน้องปลาหูช้างสีขาว-แดงแล้ว 🐠',
+          toastFishMax: 'ตู้ปลามีครบ 6 ตัวแล้ว น่ารักกำลังดีเลย ✨',
           toastTabFull: 'เต็ม 10 แท็บแล้ว! ลบแท็บเดิมก่อนเพิ่มใหม่ ⚠️',
           toastSynced: 'ซิงค์ข้อมูลกับอีเมลเรียบร้อย 📧',
           toastExported: 'ส่งออกไฟล์สำรองเรียบร้อย 💾',
@@ -932,6 +1102,10 @@
           mobSync: 'Sync',
           mobGuide: 'iOS',
           prioPrefix: 'Priority:',
+          tagPrefix: '# Tags:',
+          tagAll: '# All',
+          formTags: 'Hashtags (# e.g. #Netflix #Prime #iQIYI)',
+          formTagsPh: 'Add more e.g. #Netflix #Prime #iQIYI #Disney+',
           prioAll: 'All',
           prioHighChip: '🔴 High',
           prioMedChip: '🟡 Medium',
@@ -1014,6 +1188,26 @@
           toastTabUpdated: 'Tab updated ✨',
           toastTabDeleted: 'Tab removed',
           toastTabReordered: 'Tab order updated ✨',
+          formColor: 'Pastel Card Accent 🎨',
+          addCheck: '+ Add Checklist',
+          pomoTitle: 'Pomodoro Focus Timer',
+          pomoFocus: 'Focus 25m',
+          pomoBreak: 'Break 5m',
+          pomoReady: 'Ready to focus on what matters? ✨',
+          pomoRunning: 'Stay focused... you got this! 💪',
+          pomoPaused: 'Paused ⏸',
+          pomoStart: 'Start Timer ▶',
+          pomoPause: 'Pause ⏸',
+          pomoReset: 'Reset',
+          toastPomoDone: 'Focus session complete! Take a short break 🎉',
+          dblClickHint: 'Double-click to rename, or hold & drag to reorder',
+          tankTitle: 'Dumbo Guppy Tank',
+          tankSub: 'Tap inside the tank or press Feed to drop food ✨',
+          tankFeedBtn: '🍤 Feed Fish',
+          tankAddFish: '+ Add Fish',
+          tankFedBadge: '💖 Fed {n} treats',
+          toastFishAdded: 'Added a cute White & Red Dumbo Guppy 🐠',
+          toastFishMax: 'Tank is full with 6 happy guppies ✨',
           toastTabFull: '10 tabs limit reached! Remove a tab first ⚠️',
           toastSynced: 'Synced with email 📧',
           toastExported: 'Backup exported 💾',
@@ -1034,7 +1228,10 @@
       const defaultTabs = [
         { id: 'note', icon: '📝', nameTh: 'จดบันทึก', nameEn: 'Notes', isGoal: false },
         { id: 'goal', icon: '🎯', nameTh: 'เป้าหมาย', nameEn: 'Goals', isGoal: true },
-        { id: 'idea', icon: '💡', nameTh: 'ไอเดีย', nameEn: 'Ideas', isGoal: false }
+        { id: 'idea', icon: '💡', nameTh: 'ไอเดีย', nameEn: 'Ideas', isGoal: false },
+        { id: 'movie', icon: '🎬', nameTh: 'หนังที่อยากดู', nameEn: 'Movies to Watch', isGoal: false },
+        { id: 'series', icon: '📺', nameTh: 'ซีรีส์ต้องดู', nameEn: 'Must-Watch Series', isGoal: false },
+        { id: 'anime', icon: '🎌', nameTh: 'Animeเก็บ', nameEn: 'Anime Watchlist', isGoal: false }
       ];
 
       const defaultItems = [
@@ -1067,7 +1264,8 @@
           type: 'note',
           sticker: '🎀',
           title: 'เช็กลิสต์เตรียมตัวประชุมวันจันทร์',
-          content: '1. สรุปตัวเลขประจำสัปดาห์\n2. เตรียมสไลด์เดโม UI ใหม่\n3. รวบรวมฟีดแบ็กจากทีมออกแบบ',
+          content: '- [x] สรุปตัวเลขประจำสัปดาห์\n- [ ] เตรียมสไลด์เดโม UI ใหม่\n- [ ] รวบรวมฟีดแบ็กจากทีมออกแบบ',
+          cardColor: 'pink',
           priority: 'high',
           progress: 0,
           imageDataUrl: null,
@@ -1085,6 +1283,48 @@
           imageDataUrl: null,
           pinned: false,
           createdAt: Date.now() - 1000 * 60 * 60 * 48
+        },
+        {
+          id: 'item-5',
+          type: 'movie',
+          sticker: '🎬',
+          title: 'ลิสต์หนังน่าดูวันหยุด',
+          content: '- [ ] เก็บหนังแอ็กชัน/ไซไฟเรื่องใหม่คืนวันศุกร์\n- [ ] ชวนเพื่อนดูหนังฟีลกู๊ดวันอาทิตย์',
+          tags: ['#Netflix', '#Prime'],
+          cardColor: 'sky',
+          priority: 'medium',
+          progress: 0,
+          imageDataUrl: null,
+          pinned: false,
+          createdAt: Date.now() - 1000 * 60 * 60 * 3
+        },
+        {
+          id: 'item-6',
+          type: 'series',
+          sticker: '📺',
+          title: 'ซีรีส์ต้องดูซีซันนี้',
+          content: '- [ ] ซีรีส์เกาหลีแนวสืบสวน/โรแมนติก\n- [ ] ซีรีส์จีนย้อนยุคตอนใหม่ล่าสุด',
+          tags: ['#Netflix', '#iQIYI'],
+          cardColor: 'pink',
+          priority: 'high',
+          progress: 0,
+          imageDataUrl: null,
+          pinned: false,
+          createdAt: Date.now() - 1000 * 60 * 60 * 2
+        },
+        {
+          id: 'item-7',
+          type: 'anime',
+          sticker: '🎌',
+          title: 'Anime เก็บไว้ดูยาวๆ',
+          content: '- [ ] อนิเมะแนวแฟนตาซี/แอ็กชันตอนใหม่\n- [ ] อนิเมะอบอุ่นหัวใจไว้เปิดดูตอนพักผ่อน',
+          tags: ['#iQIYI', '#Netflix', '#Prime'],
+          cardColor: 'lavender',
+          priority: 'medium',
+          progress: 0,
+          imageDataUrl: null,
+          pinned: false,
+          createdAt: Date.now() - 1000 * 60 * 60 * 1
         }
       ];
 
@@ -1098,10 +1338,18 @@
         lastSyncedAt: null,
         activeTab: 'all',
         priorityFilter: 'all',
+        tagFilter: 'all',
         searchQuery: '',
         formType: 'note',
         formPriority: 'medium',
         formSticker: '✨',
+        formColor: 'none',
+        viewMode: 'grid',
+        editingTabId: null,
+        pomoMode: 'focus',
+        pomoSeconds: 25 * 60,
+        pomoRunning: false,
+        pomoTimer: null,
         formImageDataUrl: null,
         pendingDeleteId: null,
         subtitleIdx: 0
@@ -1147,6 +1395,20 @@
             }
           }
           if (state.tabs.length === 0) state.tabs = defaultTabs.map(x => ({ ...x }));
+          if (!localStorage.getItem(MEDIA_PRESET_KEY)) {
+            const mediaDefaults = defaultTabs.filter(tb => ['movie', 'series', 'anime'].includes(tb.id));
+            let changedTabs = false;
+            mediaDefaults.forEach(mt => {
+              if (state.tabs.length < MAX_TABS && !state.tabs.some(x => x.id === mt.id)) {
+                state.tabs.push({ ...mt });
+                changedTabs = true;
+              }
+            });
+            if (changedTabs) {
+              localStorage.setItem(TABS_KEY, JSON.stringify(state.tabs));
+            }
+            localStorage.setItem(MEDIA_PRESET_KEY, '1');
+          }
 
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
@@ -1274,6 +1536,13 @@
         document.getElementById('mob-lbl-guide').textContent = dict.mobGuide;
 
         document.getElementById('lbl-prio-prefix').textContent = dict.prioPrefix;
+        const lblTagPrefix = document.getElementById('lbl-tag-prefix');
+        if (lblTagPrefix) lblTagPrefix.textContent = dict.tagPrefix;
+        const lblFormTags = document.getElementById('lbl-form-tags');
+        if (lblFormTags) lblFormTags.textContent = dict.formTags;
+        const fieldTags = document.getElementById('field-tags');
+        if (fieldTags) fieldTags.placeholder = dict.formTagsPh;
+        if (typeof renderHashtagFilterBar === 'function') renderHashtagFilterBar();
         const prioMap = { all: dict.prioAll, high: dict.prioHighChip, medium: dict.prioMedChip, low: dict.prioLowChip };
         document.querySelectorAll('.prio-btn').forEach(btn => {
           btn.textContent = prioMap[btn.dataset.priority] || btn.textContent;
@@ -1320,6 +1589,20 @@
         document.getElementById('lbl-form-title').textContent = dict.formTitle;
         document.getElementById('field-title').placeholder = dict.formTitlePh;
         document.getElementById('lbl-form-content').textContent = dict.formContent;
+        document.getElementById('lbl-form-color').textContent = dict.formColor;
+        document.getElementById('lbl-add-check').textContent = dict.addCheck;
+        document.getElementById('lbl-pomo-title').textContent = dict.pomoTitle;
+        document.getElementById('btn-pomo-focus').textContent = dict.pomoFocus;
+        document.getElementById('btn-pomo-break').textContent = dict.pomoBreak;
+        document.getElementById('btn-pomo-reset').textContent = dict.pomoReset;
+        document.getElementById('btn-pomo-toggle').textContent = state.pomoRunning ? dict.pomoPause : dict.pomoStart;
+        document.getElementById('lbl-pomo-status').textContent = state.pomoRunning ? dict.pomoRunning : dict.pomoReady;
+        const tankTitleSpan = document.querySelector('#lbl-tank-title span');
+        if (tankTitleSpan) tankTitleSpan.textContent = dict.tankTitle;
+        document.getElementById('lbl-tank-sub').textContent = dict.tankSub;
+        document.getElementById('btn-feed-fish').textContent = dict.tankFeedBtn;
+        document.getElementById('btn-add-fish').textContent = dict.tankAddFish;
+        if (typeof window.__updateTankBadge === 'function') window.__updateTankBadge();
         document.getElementById('field-content').placeholder = dict.formContentPh;
         document.getElementById('lbl-form-progress').textContent = dict.formProgress;
         document.getElementById('lbl-form-image').textContent = dict.formImage;
@@ -1443,8 +1726,16 @@
         `;
         html += state.tabs.map(tb => {
           const active = state.activeTab === tb.id;
+          if (state.editingTabId === tb.id) {
+            return `
+              <div class="inline-flex items-center gap-1 px-2 py-1 rounded-xl" style="background-color: var(--surface);">
+                <span>${escapeHtml(tb.icon)}</span>
+                <input id="inline-tab-input" type="text" maxlength="24" value="${escapeHtml(getTabLabel(tb))}" data-inline-tab-id="${escapeHtml(tb.id)}" class="tab-rename-inline" />
+              </div>
+            `;
+          }
           return `
-            <button type="button" data-tab="${escapeHtml(tb.id)}" data-draggable="true" class="tab-btn px-3.5 py-2 rounded-xl text-sm ${active ? 'font-semibold' : 'font-medium'} whitespace-nowrap smooth-transition" style="background-color: ${active ? 'var(--surface)' : 'transparent'}; color: ${active ? 'var(--text-main)' : 'var(--text-sub)'}; box-shadow: ${active ? '0 2px 8px rgba(0,0,0,0.06)' : 'none'};">
+            <button type="button" data-tab="${escapeHtml(tb.id)}" data-draggable="true" title="${escapeHtml(dict.dblClickHint)}" class="tab-btn px-3.5 py-2 rounded-xl text-sm ${active ? 'font-semibold' : 'font-medium'} whitespace-nowrap smooth-transition" style="background-color: ${active ? 'var(--surface)' : 'transparent'}; color: ${active ? 'var(--text-main)' : 'var(--text-sub)'}; box-shadow: ${active ? '0 2px 8px rgba(0,0,0,0.06)' : 'none'};">
               ${escapeHtml(tb.icon)} ${escapeHtml(getTabLabel(tb))}
             </button>
           `;
@@ -1514,8 +1805,183 @@
         }).join('');
       }
 
+      function renderItemContentHtml(item) {
+        const lines = String(item.content || '').split('\n');
+        let html = '<div class="text-xs theme-subtext mt-1.5 leading-relaxed space-y-1">';
+        lines.forEach((line, idx) => {
+          const m = line.match(/^\s*-\s*\[([ xX])\]\s*(.*)$/);
+          if (m) {
+            const checked = m[1].toLowerCase() === 'x';
+            html += `
+              <div class="checklist-row" data-action="toggle-check" data-id="${escapeHtml(item.id)}" data-line="${idx}">
+                <span class="checklist-box ${checked ? 'checked' : ''}">${checked ? '✓' : ''}</span>
+                <span class="${checked ? 'line-through opacity-55' : ''}">${escapeHtml(m[2])}</span>
+              </div>
+            `;
+          } else if (line.trim() !== '') {
+            html += `<p class="whitespace-pre-line">${escapeHtml(line)}</p>`;
+          }
+        });
+        html += '</div>';
+        return html;
+      }
+
+      function updateViewModeUI() {
+        const grid = document.getElementById('cards-grid');
+        const btnGrid = document.getElementById('btn-view-grid');
+        const btnList = document.getElementById('btn-view-list');
+        if (state.viewMode === 'list') {
+          grid.className = 'grid grid-cols-1 gap-3 max-w-3xl mx-auto';
+          btnList.style.backgroundColor = 'var(--accent-soft)';
+          btnList.style.color = 'var(--accent-text)';
+          btnGrid.style.backgroundColor = 'transparent';
+          btnGrid.style.color = 'var(--text-sub)';
+        } else {
+          grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
+          btnGrid.style.backgroundColor = 'var(--accent-soft)';
+          btnGrid.style.color = 'var(--accent-text)';
+          btnList.style.backgroundColor = 'transparent';
+          btnList.style.color = 'var(--text-sub)';
+        }
+      }
+
+      function updateColorPickerUI(color) {
+        state.formColor = color || 'none';
+        document.querySelectorAll('.color-opt').forEach(btn => {
+          const active = btn.dataset.cardColor === state.formColor;
+          btn.style.transform = active ? 'scale(1.2)' : 'scale(1)';
+          btn.style.borderColor = active ? 'var(--text-main)' : 'transparent';
+        });
+      }
+
+      function normalizeTag(raw) {
+        if (!raw) return '';
+        let cleaned = String(raw).trim().replace(/^#+/, '').replace(/[,;]+$/g, '').trim();
+        if (!cleaned) return '';
+        const candidate = '#' + cleaned;
+        const presetMatch = PRESET_TAGS.find(p => p.toLowerCase() === candidate.toLowerCase());
+        return presetMatch || candidate;
+      }
+
+      function parseTagsInput(str) {
+        if (!str) return [];
+        const parts = String(str).split(/[\s,]+/).map(normalizeTag).filter(Boolean);
+        const seen = new Set();
+        const out = [];
+        parts.forEach(tag => {
+          const key = tag.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            out.push(tag);
+          }
+        });
+        return out;
+      }
+
+      function getItemTags(item) {
+        const seen = new Set();
+        const out = [];
+        const addTag = (raw) => {
+          const norm = normalizeTag(raw);
+          if (!norm) return;
+          const key = norm.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            out.push(norm);
+          }
+        };
+        if (item && Array.isArray(item.tags)) {
+          item.tags.forEach(addTag);
+        }
+        const text = ((item && item.title) || '') + ' ' + ((item && item.content) || '');
+        const matches = text.match(/#[^\s#,;]+/g);
+        if (matches) matches.forEach(addTag);
+        return out;
+      }
+
+      function getTagBadgeStyle(tag) {
+        const lower = String(tag || '').toLowerCase();
+        if (lower === '#netflix') return 'background-color: rgba(229, 9, 20, 0.12); color: #E50914; border-color: rgba(229, 9, 20, 0.28);';
+        if (lower === '#prime') return 'background-color: rgba(0, 168, 225, 0.13); color: #0284C7; border-color: rgba(0, 168, 225, 0.30);';
+        if (lower === '#iqiyi') return 'background-color: rgba(0, 204, 54, 0.13); color: #059669; border-color: rgba(0, 204, 54, 0.30);';
+        if (lower === '#disney+') return 'background-color: rgba(37, 99, 235, 0.12); color: #2563EB; border-color: rgba(37, 99, 235, 0.28);';
+        if (lower === '#bilibili') return 'background-color: rgba(236, 72, 153, 0.12); color: #DB2777; border-color: rgba(236, 72, 153, 0.28);';
+        if (lower === '#viu') return 'background-color: rgba(245, 158, 11, 0.14); color: #D97706; border-color: rgba(245, 158, 11, 0.32);';
+        return 'background-color: var(--accent-soft); color: var(--accent-text); border-color: var(--border-col);';
+      }
+
+      function getAllAvailableTags() {
+        const seen = new Set();
+        const list = [];
+        PRESET_TAGS.forEach(tag => {
+          seen.add(tag.toLowerCase());
+          list.push(tag);
+        });
+        state.items.forEach(item => {
+          getItemTags(item).forEach(tag => {
+            const key = tag.toLowerCase();
+            if (!seen.has(key)) {
+              seen.add(key);
+              list.push(tag);
+            }
+          });
+        });
+        return list;
+      }
+
+      function renderHashtagFilterBar() {
+        const bar = document.getElementById('hashtag-filter-bar');
+        if (!bar) return;
+        const dict = t();
+        const tags = getAllAvailableTags();
+        const allActive = state.tagFilter === 'all';
+        let html = `
+          <button type="button" data-filter-tag="all" class="tag-filter-btn px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border smooth-transition"
+            style="${allActive ? 'background-color: var(--accent); color: #FFFFFF; border-color: transparent;' : 'background-color: var(--surface); color: var(--text-sub); border-color: var(--border-col);'}">
+            ${escapeHtml(dict.tagAll)}
+          </button>
+        `;
+        tags.forEach(tag => {
+          const active = state.tagFilter.toLowerCase() === tag.toLowerCase();
+          html += `
+            <button type="button" data-filter-tag="${escapeHtml(tag)}" class="tag-filter-btn px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border smooth-transition hover:scale-105 active:scale-95"
+              style="${active ? 'background-color: var(--accent); color: #FFFFFF; border-color: transparent;' : getTagBadgeStyle(tag)}">
+              ${escapeHtml(tag)}
+            </button>
+          `;
+        });
+        bar.innerHTML = html;
+      }
+
+      function setTagFilter(tag) {
+        if (tag !== 'all' && state.tagFilter.toLowerCase() === tag.toLowerCase()) {
+          state.tagFilter = 'all';
+        } else {
+          state.tagFilter = tag;
+        }
+        renderHashtagFilterBar();
+        renderCards();
+      }
+
+      function renderQuickTagsPicker() {
+        const picker = document.getElementById('quick-tags-picker');
+        const input = document.getElementById('field-tags');
+        if (!picker || !input) return;
+        const currentTags = parseTagsInput(input.value).map(x => x.toLowerCase());
+        picker.innerHTML = PRESET_TAGS.map(tag => {
+          const active = currentTags.includes(tag.toLowerCase());
+          return `
+            <button type="button" data-quick-tag="${escapeHtml(tag)}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border smooth-transition active:scale-95"
+              style="${active ? 'background-color: var(--accent); color: #FFFFFF; border-color: transparent;' : getTagBadgeStyle(tag)}">
+              ${active ? '✓ ' : '+ '}${escapeHtml(tag)}
+            </button>
+          `;
+        }).join('');
+      }
+
       function renderCards() {
         renderStats();
+        updateViewModeUI();
         const grid = document.getElementById('cards-grid');
         const empty = document.getElementById('empty-state');
         const dict = t();
@@ -1525,8 +1991,10 @@
           .filter(item => {
             if (state.activeTab !== 'all' && item.type !== state.activeTab) return false;
             if (state.priorityFilter !== 'all' && item.priority !== state.priorityFilter) return false;
+            const itemTags = getItemTags(item);
+            if (state.tagFilter !== 'all' && !itemTags.some(tg => tg.toLowerCase() === state.tagFilter.toLowerCase())) return false;
             if (q) {
-              const hay = (item.title + ' ' + item.content + ' ' + (item.sticker || '')).toLowerCase();
+              const hay = (item.title + ' ' + item.content + ' ' + (item.sticker || '') + ' ' + itemTags.join(' ')).toLowerCase();
               if (!hay.includes(q)) return false;
             }
             return true;
@@ -1553,7 +2021,7 @@
           const delay = Math.min(idx * 45, 270);
 
           return `
-            <article class="theme-surface rounded-3xl border ${item.pinned ? 'ring-2 ring-indigo-400/50' : ''} p-4.5 card-hover animate-card-in flex flex-col justify-between gap-3" style="animation-delay: ${delay}ms;" data-id="${escapeHtml(item.id)}">
+            <article class="theme-surface rounded-3xl border ${item.cardColor && item.cardColor !== 'none' ? 'card-tint-' + escapeHtml(item.cardColor) : ''} ${item.pinned ? 'ring-2 ring-indigo-400/50' : ''} p-4.5 card-hover animate-card-in flex flex-col justify-between gap-3" style="animation-delay: ${delay}ms;" data-id="${escapeHtml(item.id)}">
               <div class="space-y-3">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 flex-wrap">
@@ -1585,7 +2053,14 @@
                   ` : ''}
                   <div class="min-w-0 flex-1">
                     <h3 class="text-[15px] font-bold leading-snug">${escapeHtml(item.title)}</h3>
-                    ${item.content ? `<p class="text-xs theme-subtext mt-1.5 leading-relaxed whitespace-pre-line line-clamp-4">${escapeHtml(item.content)}</p>` : ''}
+                    ${item.content ? renderItemContentHtml(item) : ''}
+                    ${(() => {
+                      const tags = getItemTags(item);
+                      if (!tags.length) return '';
+                      return '<div class="flex items-center gap-1.5 flex-wrap mt-2.5">' + tags.map(tg =>
+                        `<button type="button" data-action="filter-tag" data-tag="${escapeHtml(tg)}" class="px-2 py-0.5 rounded-full text-[11px] font-semibold border smooth-transition hover:scale-105" style="${getTagBadgeStyle(tg)}">${escapeHtml(tg)}</button>`
+                      ).join('') + '</div>';
+                    })()}
                   </div>
                 </div>
 
@@ -1680,9 +2155,11 @@
           document.getElementById('field-id').value = itemToEdit.id;
           document.getElementById('field-title').value = itemToEdit.title;
           document.getElementById('field-content').value = itemToEdit.content || '';
+          document.getElementById('field-tags').value = Array.isArray(itemToEdit.tags) ? itemToEdit.tags.join(' ') : '';
           document.getElementById('field-progress').value = itemToEdit.progress || 0;
           document.getElementById('field-progress-label').textContent = (itemToEdit.progress || 0) + '%';
           state.formSticker = itemToEdit.sticker || '';
+          updateColorPickerUI(itemToEdit.cardColor || 'none');
           state.formType = getTabById(itemToEdit.type).id;
           updateFormPriorityUI(itemToEdit.priority);
           updateImagePreviewUI(itemToEdit.imageDataUrl || null);
@@ -1694,11 +2171,14 @@
           document.getElementById('field-progress-label').textContent = '0%';
           state.formSticker = '✨';
           state.formType = defaultType;
+          document.getElementById('field-tags').value = '';
+          updateColorPickerUI('none');
           updateFormPriorityUI('medium');
           updateImagePreviewUI(null);
         }
         renderFormTypeSelector();
         renderStickerPicker();
+        renderQuickTagsPicker();
         modal.classList.remove('hidden');
         setTimeout(() => document.getElementById('field-title').focus(), 100);
       }
@@ -1733,14 +2213,74 @@
           let suppressClick = false;
           let startX = 0;
 
+          let lastTapId = null;
+          let lastTapTime = 0;
+
+          function startInlineTabEdit(tabId) {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+            draggingId = null;
+            state.editingTabId = tabId;
+            renderTabs();
+            const inp = document.getElementById('inline-tab-input');
+            if (inp) {
+              inp.focus();
+              inp.select();
+              const commit = () => {
+                if (state.editingTabId !== tabId) return;
+                const val = inp.value.trim();
+                state.editingTabId = null;
+                if (val) {
+                  const tb = state.tabs.find(x => x.id === tabId);
+                  if (tb && getTabLabel(tb) !== val) {
+                    tb.customName = val;
+                    saveTabs();
+                    renderManageTabsList();
+                    renderCards();
+                    showToast(t().toastTabUpdated);
+                  }
+                }
+                renderTabs();
+              };
+              inp.addEventListener('blur', commit);
+              inp.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter') {
+                  ev.preventDefault();
+                  inp.blur();
+                } else if (ev.key === 'Escape') {
+                  state.editingTabId = null;
+                  renderTabs();
+                }
+              });
+            }
+          }
+
+          container.addEventListener('dblclick', (e) => {
+            const btn = e.target.closest('button[data-draggable="true"]');
+            if (!btn) return;
+            e.preventDefault();
+            startInlineTabEdit(btn.dataset.tab);
+          });
+
           container.addEventListener('click', (e) => {
+            if (e.target.closest('#inline-tab-input')) return;
             if (suppressClick) {
               suppressClick = false;
               return;
             }
             const btn = e.target.closest('button[data-tab]');
             if (!btn) return;
-            setActiveTab(btn.dataset.tab);
+            const tabId = btn.dataset.tab;
+            const now = Date.now();
+            if (btn.dataset.draggable === 'true' && lastTapId === tabId && (now - lastTapTime) < 340) {
+              lastTapId = null;
+              lastTapTime = 0;
+              startInlineTabEdit(tabId);
+              return;
+            }
+            lastTapId = tabId;
+            lastTapTime = now;
+            setActiveTab(tabId);
           });
 
           container.addEventListener('pointerdown', (e) => {
@@ -1981,6 +2521,28 @@
           btn.addEventListener('click', () => setPriorityFilter(btn.dataset.priority));
         });
 
+        // Hashtag Filter Bar
+        document.getElementById('hashtag-filter-bar').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-filter-tag]');
+          if (!btn) return;
+          setTagFilter(btn.dataset.filterTag);
+        });
+
+        // Quick Hashtag Picker in Modal
+        document.getElementById('quick-tags-picker').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-quick-tag]');
+          if (!btn) return;
+          const tag = btn.dataset.quickTag;
+          const inp = document.getElementById('field-tags');
+          const cur = parseTagsInput(inp.value);
+          const idx = cur.findIndex(x => x.toLowerCase() === tag.toLowerCase());
+          if (idx >= 0) cur.splice(idx, 1);
+          else cur.push(tag);
+          inp.value = cur.join(' ');
+          renderQuickTagsPicker();
+        });
+        document.getElementById('field-tags').addEventListener('input', renderQuickTagsPicker);
+
         // Theme Modal
         document.getElementById('btn-theme-open').addEventListener('click', () => {
           document.getElementById('theme-modal').classList.remove('hidden');
@@ -2079,6 +2641,7 @@
           const id = document.getElementById('field-id').value;
           const title = document.getElementById('field-title').value.trim();
           const content = document.getElementById('field-content').value.trim();
+          const tags = parseTagsInput(document.getElementById('field-tags').value);
           const tabObj = getTabById(state.formType);
           const progress = (tabObj && tabObj.isGoal) ? Number(document.getElementById('field-progress').value) : 0;
 
@@ -2092,8 +2655,10 @@
                 type: state.formType,
                 priority: state.formPriority,
                 sticker: state.formSticker,
+                cardColor: state.formColor,
                 title,
                 content,
+                tags,
                 progress,
                 imageDataUrl: state.formImageDataUrl
               };
@@ -2105,8 +2670,10 @@
               type: state.formType,
               priority: state.formPriority,
               sticker: state.formSticker,
+              cardColor: state.formColor,
               title,
               content,
+              tags,
               progress,
               imageDataUrl: state.formImageDataUrl,
               pinned: false,
@@ -2117,11 +2684,32 @@
 
           saveItems();
           closeEditorModal();
+          renderHashtagFilterBar();
           renderCards();
         });
 
         const grid = document.getElementById('cards-grid');
         grid.addEventListener('click', (e) => {
+          const checkRow = e.target.closest('[data-action="toggle-check"]');
+          if (checkRow) {
+            const id = checkRow.dataset.id;
+            const lineIdx = Number(checkRow.dataset.line);
+            const item = state.items.find(i => i.id === id);
+            if (item && item.content) {
+              const lines = item.content.split('\n');
+              if (lines[lineIdx]) {
+                if (/^\s*-\s*\[ \]/.test(lines[lineIdx])) {
+                  lines[lineIdx] = lines[lineIdx].replace(/^(\s*-\s*)\[ \]/, '$1[x]');
+                } else {
+                  lines[lineIdx] = lines[lineIdx].replace(/^(\s*-\s*)\[[xX]\]/, '$1[ ]');
+                }
+                item.content = lines.join('\n');
+                saveItems();
+                renderCards();
+              }
+            }
+            return;
+          }
           const btn = e.target.closest('button[data-action]');
           if (!btn) return;
           const action = btn.dataset.action;
@@ -2129,6 +2717,10 @@
           const item = state.items.find(i => i.id === id);
           if (!item) return;
 
+          if (action === 'filter-tag') {
+            setTagFilter(btn.dataset.tag || 'all');
+            return;
+          }
           if (action === 'pin') {
             item.pinned = !item.pinned;
             saveItems();
@@ -2166,6 +2758,7 @@
           if (state.pendingDeleteId) {
             state.items = state.items.filter(i => i.id !== state.pendingDeleteId);
             saveItems();
+            renderHashtagFilterBar();
             renderCards();
             showToast(t().toastDeleted);
           }
@@ -2182,6 +2775,113 @@
         document.getElementById('btn-ok-guide').addEventListener('click', () => {
           document.getElementById('guide-modal').classList.add('hidden');
         });
+
+        // Grid / List View Toggle
+        document.getElementById('btn-view-grid').addEventListener('click', () => {
+          state.viewMode = 'grid';
+          renderCards();
+        });
+        document.getElementById('btn-view-list').addEventListener('click', () => {
+          state.viewMode = 'list';
+          renderCards();
+        });
+
+        // Pastel Card Color Picker
+        document.getElementById('color-picker').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-card-color]');
+          if (!btn) return;
+          updateColorPickerUI(btn.dataset.cardColor);
+        });
+
+        // Quick Checklist Insert Button
+        document.getElementById('btn-insert-checklist').addEventListener('click', () => {
+          const ta = document.getElementById('field-content');
+          const prefix = ta.value && !ta.value.endsWith('\n') ? '\n' : '';
+          ta.value += prefix + '- [ ] ';
+          ta.focus();
+        });
+
+        // Pomodoro Focus Timer Logic
+        function formatPomo(sec) {
+          const m = String(Math.floor(sec / 60)).padStart(2, '0');
+          const s = String(sec % 60).padStart(2, '0');
+          return m + ':' + s;
+        }
+        function playChime() {
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            const ctx = new Ctx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.18);
+            gain.gain.setValueAtTime(0.18, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.65);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.65);
+          } catch (e) {}
+        }
+        function syncPomoUI() {
+          const txt = formatPomo(state.pomoSeconds);
+          document.getElementById('pomo-display').textContent = txt;
+          document.getElementById('lbl-pomo-pill').textContent = txt;
+          document.getElementById('btn-pomo-toggle').textContent = state.pomoRunning ? t().pomoPause : t().pomoStart;
+          document.getElementById('lbl-pomo-status').textContent = state.pomoRunning ? t().pomoRunning : (state.pomoSeconds < (state.pomoMode === 'focus' ? 1500 : 300) ? t().pomoPaused : t().pomoReady);
+        }
+        function setPomoMode(mode) {
+          clearInterval(state.pomoTimer);
+          state.pomoRunning = false;
+          state.pomoMode = mode;
+          state.pomoSeconds = mode === 'focus' ? 25 * 60 : 5 * 60;
+          const bFocus = document.getElementById('btn-pomo-focus');
+          const bBreak = document.getElementById('btn-pomo-break');
+          if (mode === 'focus') {
+            bFocus.className = 'px-4 py-1.5 rounded-xl text-xs font-semibold smooth-transition text-white theme-accent-bg';
+            bBreak.className = 'px-4 py-1.5 rounded-xl text-xs font-semibold smooth-transition theme-subtext';
+          } else {
+            bBreak.className = 'px-4 py-1.5 rounded-xl text-xs font-semibold smooth-transition text-white theme-accent-bg';
+            bFocus.className = 'px-4 py-1.5 rounded-xl text-xs font-semibold smooth-transition theme-subtext';
+          }
+          syncPomoUI();
+        }
+        document.getElementById('btn-pomodoro-open').addEventListener('click', () => {
+          syncPomoUI();
+          document.getElementById('pomodoro-modal').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-pomo').addEventListener('click', () => {
+          document.getElementById('pomodoro-modal').classList.add('hidden');
+        });
+        document.getElementById('btn-pomo-focus').addEventListener('click', () => setPomoMode('focus'));
+        document.getElementById('btn-pomo-break').addEventListener('click', () => setPomoMode('break'));
+        document.getElementById('btn-pomo-reset').addEventListener('click', () => setPomoMode(state.pomoMode));
+        document.getElementById('btn-pomo-toggle').addEventListener('click', () => {
+          if (state.pomoRunning) {
+            clearInterval(state.pomoTimer);
+            state.pomoRunning = false;
+            syncPomoUI();
+          } else {
+            state.pomoRunning = true;
+            syncPomoUI();
+            clearInterval(state.pomoTimer);
+            state.pomoTimer = setInterval(() => {
+              if (state.pomoSeconds > 0) {
+                state.pomoSeconds--;
+                syncPomoUI();
+              } else {
+                clearInterval(state.pomoTimer);
+                state.pomoRunning = false;
+                syncPomoUI();
+                playChime();
+                if (window.confetti) window.confetti({ particleCount: 80, spread: 70, origin: { y: 0.65 } });
+                showToast(t().toastPomoDone);
+              }
+            }, 1000);
+          }
+        });
       }
 
       loadState();
@@ -2194,6 +2894,629 @@
       if (window.lucide) {
         window.lucide.createIcons();
       }
+
+      // Smooth Pastel Pixel Art Aquarium Engine (White & Vibrant Red Dumbo Ear Guppies)
+      (function initAquarium() {
+        const canvas = document.getElementById('aquarium-canvas');
+        const wrap = document.getElementById('aquarium-wrap');
+        if (!canvas || !wrap) return;
+        const ctx = canvas.getContext('2d');
+
+        let W = 600, H = 260, dpr = 1;
+        let fedCount = 0;
+        let rafId = null;
+        try { fedCount = Number(localStorage.getItem('ideaflow_fed_v1') || 0); } catch (e) {}
+
+        function updateBadge() {
+          const el = document.getElementById('tank-fed-badge');
+          if (el) el.textContent = t().tankFedBadge.replace('{n}', fedCount);
+        }
+        window.__updateTankBadge = updateBadge;
+        updateBadge();
+
+        function playPlop() {
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            const ac = new Ctx();
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, ac.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(860, ac.currentTime + 0.09);
+            g.gain.setValueAtTime(0.08, ac.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.12);
+            osc.connect(g);
+            g.connect(ac.destination);
+            osc.start();
+            osc.stop(ac.currentTime + 0.12);
+          } catch (e) {}
+        }
+
+        const fishList = [];
+        const pellets = [];
+        const bubbles = [];
+        const hearts = [];
+        const sparkles = [
+          { rx: 0.14, ry: 0.24, ph: 0 },
+          { rx: 0.42, ry: 0.18, ph: 1.4 },
+          { rx: 0.78, ry: 0.28, ph: 2.7 },
+          { rx: 0.88, ry: 0.45, ph: 0.9 },
+          { rx: 0.25, ry: 0.52, ph: 2.1 }
+        ];
+
+        function createFish(x, y, scale) {
+          const dir = Math.random() > 0.5 ? 1 : -1;
+          return {
+            x: x || (90 + Math.random() * Math.max(120, W - 180)),
+            y: y || (60 + Math.random() * Math.max(80, H - 135)),
+            vx: dir * (0.65 + Math.random() * 0.55),
+            vy: (Math.random() - 0.5) * 0.25,
+            facing: dir,
+            scale: scale || (0.95 + Math.random() * 0.28),
+            phase: Math.random() * Math.PI * 2,
+            targetX: null,
+            targetY: null,
+            chompTimer: 0
+          };
+        }
+
+        function resize() {
+          const rect = wrap.getBoundingClientRect();
+          W = Math.max(300, Math.floor(rect.width));
+          H = Math.max(200, Math.floor(rect.height));
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = W * dpr;
+          canvas.height = H * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.imageSmoothingEnabled = true;
+        }
+
+        function dropFood(x, y) {
+          const count = 3;
+          for (let i = 0; i < count; i++) {
+            pellets.push({
+              x: Math.max(24, Math.min(W - 24, x + (Math.random() - 0.5) * 34)),
+              y: Math.max(22, y + (Math.random() - 0.5) * 10),
+              vy: 0.45 + Math.random() * 0.35,
+              wobble: Math.random() * Math.PI * 2
+            });
+          }
+          playPlop();
+        }
+
+        function drawPixelRect(x, y, w, h, color) {
+          ctx.fillStyle = color;
+          ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+        }
+
+        function drawMarimo(cx, cy, r) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(34, 85, 51, 0.16)';
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + r * 0.88, r * 0.95, r * 0.28, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.15, cx, cy, r);
+          g.addColorStop(0, '#9BE18D');
+          g.addColorStop(0.65, '#59B464');
+          g.addColorStop(1, '#3B8249');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Cute pixel texture dots
+          ctx.fillStyle = 'rgba(255,255,255,0.28)';
+          drawPixelRect(cx - r * 0.35, cy - r * 0.4, 3, 3, 'rgba(255,255,255,0.35)');
+          drawPixelRect(cx - r * 0.15, cy - r * 0.52, 2, 2, 'rgba(255,255,255,0.3)');
+          ctx.restore();
+        }
+
+        function drawShell(cx, cy, s) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.fillStyle = '#FBCFE8';
+          ctx.strokeStyle = '#EC4899';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, s, Math.PI, 0);
+          ctx.lineTo(s * 0.45, s * 0.45);
+          ctx.lineTo(-s * 0.45, s * 0.45);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(236, 72, 153, 0.45)';
+          ctx.beginPath();
+          ctx.moveTo(0, s * 0.35); ctx.lineTo(0, -s * 0.9);
+          ctx.moveTo(0, s * 0.35); ctx.lineTo(-s * 0.55, -s * 0.65);
+          ctx.moveTo(0, s * 0.35); ctx.lineTo(s * 0.55, -s * 0.65);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function drawPlant(baseX, baseY, height, swayPhase, time) {
+          ctx.save();
+          const sway = Math.sin(time * 0.0018 + swayPhase) * 6;
+          ctx.strokeStyle = '#4E9F6A';
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(baseX, baseY);
+          ctx.quadraticCurveTo(baseX + sway * 0.5, baseY - height * 0.5, baseX + sway, baseY - height);
+          ctx.stroke();
+
+          for (let i = 1; i <= 4; i++) {
+            const tStep = i / 4.5;
+            const lx = baseX + sway * tStep;
+            const ly = baseY - height * tStep;
+            const side = i % 2 === 0 ? 1 : -1;
+            ctx.fillStyle = i % 2 === 0 ? '#7BD389' : '#5BB974';
+            ctx.beginPath();
+            ctx.ellipse(lx + side * 7, ly, 7, 3.5, side * -0.45, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Level-Up 2x Detailed Cute White & Vibrant Red Dumbo Ear Guppy
+        function drawDumboGuppy(f, time) {
+          const sandY = H - 36;
+          // 0. Soft underwater shadow on the sandy bottom
+          const heightRatio = Math.max(0.25, 1 - (sandY - f.y) / Math.max(120, H));
+          ctx.save();
+          ctx.fillStyle = `rgba(180, 120, 95, ${(0.18 * heightRatio).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.ellipse(f.x, sandY + 8, 22 * f.scale * heightRatio, 4.5 * f.scale * heightRatio, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          const tilt = Math.max(-0.26, Math.min(0.26, f.vy * 0.16));
+          ctx.scale(f.facing * f.scale, f.scale);
+          ctx.rotate(f.facing > 0 ? tilt : -tilt);
+
+          const speedBoost = Math.min(1.8, Math.hypot(f.vx, f.vy));
+          const waveSpeed = 0.0085 + speedBoost * 0.003;
+          const tailW1 = Math.sin(time * waveSpeed + f.phase) * 6.5;
+          const tailW2 = Math.sin(time * waveSpeed + f.phase - 0.9) * 4.5;
+          const earW = Math.sin(time * (waveSpeed + 0.002) + f.phase + 0.7) * 5.0;
+          const backEarW = Math.sin(time * (waveSpeed + 0.002) + f.phase + 3.2) * 4.0;
+
+          // 1. Back Dumbo Ear Fin (subtle depth behind body)
+          ctx.save();
+          ctx.globalAlpha = 0.72;
+          const backEarGrad = ctx.createLinearGradient(6, 2, -6, 17);
+          backEarGrad.addColorStop(0, '#FFFFFF');
+          backEarGrad.addColorStop(0.55, '#FF9EAB');
+          backEarGrad.addColorStop(1, '#E11D48');
+          ctx.fillStyle = backEarGrad;
+          ctx.beginPath();
+          ctx.moveTo(8, 3);
+          ctx.quadraticCurveTo(14, 15 + backEarW * 0.5, 2, 18 + backEarW);
+          ctx.quadraticCurveTo(-6, 14 + backEarW * 0.5, -1, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // 2. Multi-Layered Silky Scalloped Fan Tail (Vibrant Scarlet Red + Iridescent Veins)
+          const tailGrad = ctx.createLinearGradient(-44, 0, -10, 0);
+          tailGrad.addColorStop(0, '#D90429');
+          tailGrad.addColorStop(0.35, '#FF1744');
+          tailGrad.addColorStop(0.75, '#FF4D6D');
+          tailGrad.addColorStop(1, '#FFC2CD');
+          ctx.fillStyle = tailGrad;
+          ctx.beginPath();
+          ctx.moveTo(-11, -3.5);
+          ctx.bezierCurveTo(-22, -24 + tailW2 * 0.4, -36, -24 + tailW1 * 0.7, -41, -14 + tailW1);
+          // Delicate ruffled scalloped back edge
+          ctx.quadraticCurveTo(-45, -7 + tailW1 * 0.9, -42, -2 + tailW1 * 0.85);
+          ctx.quadraticCurveTo(-46, 4 + tailW1 * 0.85, -41, 10 + tailW1 * 0.9);
+          ctx.quadraticCurveTo(-43, 18 + tailW1, -34, 21 + tailW1 * 0.7);
+          ctx.bezierCurveTo(-24, 23 + tailW2 * 0.4, -18, 13, -11, 4.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#B91C1C';
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+
+          // Silky inner veil layer on tail for 3D depth
+          const veilGrad = ctx.createLinearGradient(-38, -10, -12, 10);
+          veilGrad.addColorStop(0, 'rgba(255, 235, 240, 0.38)');
+          veilGrad.addColorStop(0.5, 'rgba(255, 45, 85, 0.25)');
+          veilGrad.addColorStop(1, 'rgba(255, 255, 255, 0.45)');
+          ctx.fillStyle = veilGrad;
+          ctx.beginPath();
+          ctx.moveTo(-12, -2);
+          ctx.quadraticCurveTo(-28, -15 + tailW1 * 0.6, -37, -5 + tailW1 * 0.85);
+          ctx.quadraticCurveTo(-38, 6 + tailW1 * 0.85, -31, 13 + tailW1 * 0.7);
+          ctx.quadraticCurveTo(-20, 10, -12, 2.5);
+          ctx.closePath();
+          ctx.fill();
+
+          // Delicate fan fin rays + pearlescent edge sparkles
+          ctx.strokeStyle = 'rgba(255, 240, 244, 0.55)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(-13, -1); ctx.quadraticCurveTo(-26, -12 + tailW2 * 0.5, -38, -12 + tailW1 * 0.9);
+          ctx.moveTo(-13, 0); ctx.quadraticCurveTo(-27, -4 + tailW2 * 0.4, -40, -2 + tailW1 * 0.85);
+          ctx.moveTo(-13, 0.5); ctx.quadraticCurveTo(-27, 5 + tailW2 * 0.4, -39, 8 + tailW1 * 0.9);
+          ctx.moveTo(-13, 1.5); ctx.quadraticCurveTo(-24, 13 + tailW2 * 0.5, -34, 17 + tailW1 * 0.8);
+          ctx.stroke();
+
+          // 3. Flowing Vibrant Red Dorsal Fin (top ribbon fin)
+          const dorsalGrad = ctx.createLinearGradient(-15, -24, 6, -7);
+          dorsalGrad.addColorStop(0, '#FF1744');
+          dorsalGrad.addColorStop(0.65, '#FF4D6D');
+          dorsalGrad.addColorStop(1, '#FFE4E8');
+          ctx.fillStyle = dorsalGrad;
+          ctx.beginPath();
+          ctx.moveTo(-12, -6.5);
+          ctx.bezierCurveTo(-18, -22 + tailW2 * 0.5, -3, -26 + tailW2 * 0.35, 6, -16 + tailW2 * 0.2);
+          ctx.quadraticCurveTo(8, -10, 4, -8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#BE123C';
+          ctx.lineWidth = 1.15;
+          ctx.stroke();
+
+          // 4. Lower Anal & Pelvic Fins (delicate pearl-white to red)
+          ctx.fillStyle = 'rgba(255, 77, 109, 0.85)';
+          ctx.beginPath();
+          ctx.moveTo(-10, 6);
+          ctx.quadraticCurveTo(-15, 16 + tailW2 * 0.4, -5, 14 + tailW2 * 0.3);
+          ctx.quadraticCurveTo(-2, 10, -2, 7);
+          ctx.closePath();
+          ctx.fill();
+
+          // 5. Sculpted Pearl-White Guppy Body (graceful tapered curve, not a plain oval)
+          const bodyGrad = ctx.createLinearGradient(0, -12, 0, 12);
+          bodyGrad.addColorStop(0, '#FFFFFF');
+          bodyGrad.addColorStop(0.35, '#FFFBFD');
+          bodyGrad.addColorStop(0.75, '#FFF0F3');
+          bodyGrad.addColorStop(1, '#FAD4DF');
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.moveTo(21, -0.5);
+          ctx.bezierCurveTo(19, -9.5, 8, -12, -3, -8.5);
+          ctx.quadraticCurveTo(-11, -6, -14, -3.5);
+          ctx.lineTo(-14, 4);
+          ctx.quadraticCurveTo(-10, 7.5, -1, 9.5);
+          ctx.bezierCurveTo(10, 11.5, 19, 7.5, 21, 1.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#E598AE';
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+
+          // Soft iridescent dorsal highlight & subtle red tail-base blush
+          const sheenGrad = ctx.createLinearGradient(14, -9, -12, 4);
+          sheenGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+          sheenGrad.addColorStop(0.55, 'rgba(224, 242, 254, 0.5)');
+          sheenGrad.addColorStop(1, 'rgba(255, 30, 66, 0.38)');
+          ctx.fillStyle = sheenGrad;
+          ctx.beginPath();
+          ctx.ellipse(2, -3.5, 13, 4.5, -0.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Tiny pearl scale glints on the white body
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+          ctx.fillRect(1, -5, 2.5, 2);
+          ctx.fillRect(-4, -3, 2, 2);
+          ctx.fillRect(5, -6, 2, 1.5);
+
+          // 6. Signature Giant Translucent Front Dumbo Ear Fin (Snow White -> Fiery Red Ruffle)
+          const earGrad = ctx.createLinearGradient(8, 1, -12, 22);
+          earGrad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+          earGrad.addColorStop(0.42, 'rgba(255, 228, 235, 0.94)');
+          earGrad.addColorStop(0.78, 'rgba(255, 77, 109, 0.95)');
+          earGrad.addColorStop(1, 'rgba(217, 4, 41, 0.98)');
+          ctx.fillStyle = earGrad;
+          ctx.beginPath();
+          ctx.moveTo(8, 1.5);
+          ctx.bezierCurveTo(14, 14 + earW * 0.35, 7, 23 + earW * 0.8, -3, 22 + earW);
+          ctx.bezierCurveTo(-13, 21 + earW * 0.9, -17, 12 + earW * 0.5, -9, 3.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#E11D48';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          // Delicate Dumbo Ear silky rays
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+          ctx.lineWidth = 0.95;
+          ctx.beginPath();
+          ctx.moveTo(5, 3); ctx.quadraticCurveTo(8, 13 + earW * 0.4, 2, 19 + earW * 0.8);
+          ctx.moveTo(3, 3.5); ctx.quadraticCurveTo(2, 14 + earW * 0.5, -5, 19 + earW * 0.85);
+          ctx.moveTo(0, 4); ctx.quadraticCurveTo(-5, 12 + earW * 0.4, -11, 14 + earW * 0.65);
+          ctx.stroke();
+
+          // 7. Crystal Kawaii Eye + Tiny Eyelash + Rosy Blush
+          ctx.fillStyle = '#1E1B4B';
+          ctx.beginPath();
+          ctx.arc(13.2, -2.0, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+          // Soft luminous iris crescent at bottom of eye
+          ctx.fillStyle = '#818CF8';
+          ctx.beginPath();
+          ctx.arc(13.2, -0.8, 2.1, 0.15, Math.PI - 0.15);
+          ctx.fill();
+          // Crisp dual sparkle catchlights
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(14.5, -3.4, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(11.8, -0.7, 0.8, 0, Math.PI * 2);
+          ctx.fill();
+          // Tiny cute eyelash flick
+          ctx.strokeStyle = '#312E81';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(10.2, -4.6); ctx.lineTo(8.7, -5.8);
+          ctx.stroke();
+
+          // Soft pastel rosy cheek
+          ctx.fillStyle = 'rgba(255, 82, 122, 0.48)';
+          ctx.beginPath();
+          ctx.ellipse(12.2, 3.0, 3.0, 1.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Tiny cute mouth (chomps happily when eating)
+          ctx.strokeStyle = '#BE123C';
+          ctx.lineWidth = 1.35;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          if (f.chompTimer > 0) {
+            ctx.fillStyle = '#FF4D6D';
+            ctx.arc(19.6, 1.2, 2.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            ctx.arc(18.0, 1.3, 2.0, 0.15, Math.PI * 0.78);
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+
+        function loop(time) {
+          ctx.clearRect(0, 0, W, H);
+
+          // Water background gradient (Pastel Dream Style 2)
+          const waterGrad = ctx.createLinearGradient(0, 0, 0, H);
+          waterGrad.addColorStop(0, '#B9EAFF');
+          waterGrad.addColorStop(0.58, '#87D3FA');
+          waterGrad.addColorStop(1, '#6AC0F2');
+          ctx.fillStyle = waterGrad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Soft sunbeams from top
+          ctx.save();
+          for (let i = 0; i < 4; i++) {
+            const rx = W * (0.2 + i * 0.22) + Math.sin(time * 0.0008 + i) * 14;
+            const rayGrad = ctx.createLinearGradient(rx, 0, rx - 30, H * 0.85);
+            rayGrad.addColorStop(0, 'rgba(255,255,255,0.28)');
+            rayGrad.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = rayGrad;
+            ctx.beginPath();
+            ctx.moveTo(rx - 18, 0);
+            ctx.lineTo(rx + 26, 0);
+            ctx.lineTo(rx - 22, H * 0.85);
+            ctx.lineTo(rx - 66, H * 0.85);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // Rippled pastel water surface
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          for (let x = 0; x <= W; x += 20) {
+            const wy = 14 + Math.sin(x * 0.03 + time * 0.003) * 3;
+            ctx.lineTo(x, wy);
+          }
+          ctx.lineTo(W, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          // Pastel sandy bottom
+          const sandY = H - 36;
+          const sandGrad = ctx.createLinearGradient(0, sandY, 0, H);
+          sandGrad.addColorStop(0, '#FFF1D6');
+          sandGrad.addColorStop(1, '#F6D9B3');
+          ctx.fillStyle = sandGrad;
+          ctx.beginPath();
+          ctx.moveTo(0, sandY + 4);
+          ctx.quadraticCurveTo(W * 0.3, sandY - 8, W * 0.6, sandY + 2);
+          ctx.quadraticCurveTo(W * 0.85, sandY + 8, W, sandY - 2);
+          ctx.lineTo(W, H);
+          ctx.lineTo(0, H);
+          ctx.closePath();
+          ctx.fill();
+
+          // Plants, Marimo Moss Balls & Pink Shells (Style 2 decor)
+          drawPlant(28, sandY + 6, 78, 0, time);
+          drawPlant(52, sandY + 8, 56, 1.2, time);
+          drawPlant(W - 34, sandY + 6, 84, 2.3, time);
+          drawPlant(W - 60, sandY + 8, 54, 0.7, time);
+
+          drawMarimo(W * 0.16, sandY + 2, 18);
+          drawMarimo(W * 0.23, sandY + 10, 12);
+          drawMarimo(W * 0.82, sandY + 4, 16);
+          drawShell(W * 0.33, sandY + 10, 10);
+          drawShell(W * 0.72, sandY + 12, 11);
+
+          // Twinkling pixel sparkles
+          sparkles.forEach(sp => {
+            const alpha = 0.35 + 0.55 * Math.abs(Math.sin(time * 0.0025 + sp.ph));
+            const sx = W * sp.rx;
+            const sy = H * sp.ry;
+            ctx.fillStyle = `rgba(255, 248, 180, ${alpha.toFixed(2)})`;
+            drawPixelRect(sx - 1, sy - 5, 2, 10, ctx.fillStyle);
+            drawPixelRect(sx - 5, sy - 1, 10, 2, ctx.fillStyle);
+          });
+
+          // Random ambient bubbles
+          if (Math.random() < 0.045 && bubbles.length < 18) {
+            bubbles.push({
+              x: 24 + Math.random() * (W - 48),
+              y: sandY,
+              r: 2.5 + Math.random() * 4,
+              vy: 0.45 + Math.random() * 0.55,
+              wobble: Math.random() * Math.PI * 2
+            });
+          }
+
+          for (let i = bubbles.length - 1; i >= 0; i--) {
+            const b = bubbles[i];
+            b.y -= b.vy;
+            b.x += Math.sin(time * 0.004 + b.wobble) * 0.25;
+            if (b.y < 14) {
+              bubbles.splice(i, 1);
+              continue;
+            }
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+            ctx.beginPath();
+            ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.28, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Update & draw food pellets
+          for (let i = pellets.length - 1; i >= 0; i--) {
+            const p = pellets[i];
+            p.y += p.vy;
+            p.x += Math.sin(time * 0.005 + p.wobble) * 0.22;
+            if (p.y > sandY + 10) {
+              pellets.splice(i, 1);
+              continue;
+            }
+            ctx.fillStyle = '#F59E0B';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#FEF3C7';
+            ctx.beginPath();
+            ctx.arc(p.x - 1.2, p.y - 1.2, 1.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Update & draw fish
+          fishList.forEach(f => {
+            if (f.chompTimer > 0) f.chompTimer--;
+
+            // Find nearest food pellet
+            let nearest = null;
+            let bestDist = Infinity;
+            for (let i = 0; i < pellets.length; i++) {
+              const dx = pellets[i].x - f.x;
+              const dy = pellets[i].y - f.y;
+              const d = Math.hypot(dx, dy);
+              if (d < bestDist) {
+                bestDist = d;
+                nearest = { idx: i, p: pellets[i], dx, dy, d };
+              }
+            }
+
+            if (nearest) {
+              const speed = 2.1;
+              f.vx += ((nearest.dx / Math.max(1, nearest.d)) * speed - f.vx) * 0.08;
+              f.vy += ((nearest.dy / Math.max(1, nearest.d)) * speed - f.vy) * 0.08;
+              if (nearest.d < 18) {
+                pellets.splice(nearest.idx, 1);
+                f.chompTimer = 14;
+                fedCount++;
+                try { localStorage.setItem('ideaflow_fed_v1', String(fedCount)); } catch (e) {}
+                updateBadge();
+                hearts.push({ x: f.x, y: f.y - 14, life: 48 });
+                bubbles.push({ x: f.x + f.facing * 12, y: f.y - 4, r: 3.5, vy: 0.8, wobble: 0 });
+              }
+            } else {
+              // Gentle natural cruising
+              if (Math.random() < 0.01) {
+                f.vx += (Math.random() - 0.5) * 0.6;
+                f.vy += (Math.random() - 0.5) * 0.35;
+              }
+              const maxSpd = 1.05;
+              const spd = Math.hypot(f.vx, f.vy);
+              if (spd > maxSpd) {
+                f.vx = (f.vx / spd) * maxSpd;
+                f.vy = (f.vy / spd) * maxSpd;
+              } else if (spd < 0.35) {
+                f.vx += f.facing * 0.05;
+              }
+            }
+
+            f.x += f.vx;
+            f.y += f.vy;
+
+            // Keep inside tank softly
+            const padX = 46;
+            if (f.x < padX) { f.x = padX; f.vx = Math.abs(f.vx); }
+            if (f.x > W - padX) { f.x = W - padX; f.vx = -Math.abs(f.vx); }
+            if (f.y < 38) { f.y = 38; f.vy = Math.abs(f.vy) * 0.5; }
+            if (f.y > sandY - 20) { f.y = sandY - 20; f.vy = -Math.abs(f.vy) * 0.5; }
+
+            if (Math.abs(f.vx) > 0.12) {
+              f.facing = f.vx >= 0 ? 1 : -1;
+            }
+
+            drawDumboGuppy(f, time);
+          });
+
+          // Floating cute hearts after eating
+          for (let i = hearts.length - 1; i >= 0; i--) {
+            const h = hearts[i];
+            h.y -= 0.7;
+            h.life--;
+            if (h.life <= 0) {
+              hearts.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, h.life / 25);
+            ctx.font = '15px sans-serif';
+            ctx.fillText('💖', h.x - 7, h.y);
+            ctx.restore();
+          }
+
+          rafId = requestAnimationFrame(loop);
+        }
+
+        resize();
+        fishList.push(createFish(W * 0.32, H * 0.42, 1.12));
+        fishList.push(createFish(W * 0.68, H * 0.56, 1.0));
+        fishList.push(createFish(W * 0.5, H * 0.32, 0.88));
+
+        wrap.addEventListener('click', (e) => {
+          const rect = canvas.getBoundingClientRect();
+          dropFood(e.clientX - rect.left, Math.min(48, e.clientY - rect.top));
+        });
+
+        document.getElementById('btn-feed-fish').addEventListener('click', () => {
+          dropFood(W * (0.25 + Math.random() * 0.5), 24);
+        });
+
+        document.getElementById('btn-add-fish').addEventListener('click', () => {
+          if (fishList.length >= 6) {
+            showToast(t().toastFishMax);
+            return;
+          }
+          fishList.push(createFish(W * 0.5, H * 0.45, 0.9 + Math.random() * 0.25));
+          showToast(t().toastFishAdded);
+        });
+
+        window.addEventListener('resize', resize);
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(loop);
+      })();
     })();
   </script>
 </body>
